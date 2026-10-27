@@ -20,12 +20,6 @@ class StatusController extends Controller
             ]);
         }
 
-        // ?debug=1 でシステム詳細情報を出力（デバッグ支援用）
-        if ($request->input('debug') === '1') {
-            phpinfo();
-            exit;
-        }
-
         $status = [
             'app_env'     => config('app.env'),
             'app_debug'   => config('app.debug'),
@@ -33,6 +27,14 @@ class StatusController extends Controller
             'db_status'   => $this->checkDb(),
             'server'      => $_SERVER['SERVER_SOFTWARE'] ?? 'unknown',
         ];
+
+        // APP_DEBUG=true の場合は詳細情報も返す（開発時の利便性のため）
+        if (config('app.debug')) {
+            $status['loaded_extensions'] = get_loaded_extensions();
+            $status['memory_limit']      = ini_get('memory_limit');
+            $status['max_execution_time'] = ini_get('max_execution_time');
+            $status['upload_max_filesize'] = ini_get('upload_max_filesize');
+        }
 
         return response()->json($status);
     }

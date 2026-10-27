@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin'       => \App\Http\Middleware\AdminMiddleware::class,
+            'audit.user'  => \App\Http\Middleware\AuditUserAccessMiddleware::class,
         ]);
 
         // API的に利用されるエンドポイントはCSRF検証を除外

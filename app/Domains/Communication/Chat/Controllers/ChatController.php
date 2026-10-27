@@ -213,7 +213,7 @@ class ChatController extends Controller
 
     /**
      * Webhook URL の疎通確認（外部通知連携の設定支援）
-     * curl で HEAD リクエストを送り、応答ステータスを返す。
+     * 指定 URL に GET リクエストを送り、応答ステータスを返す。
      */
     public function testWebhook(Request $request)
     {
@@ -221,39 +221,33 @@ class ChatController extends Controller
             'url' => 'required|string|max:2048',
         ]);
 
-        $url    = $request->input('url');
-        $start  = microtime(true);
+        $url   = $request->input('url');
+        $start = microtime(true);
 
-        // 疎通確認: curl で URL に接続テスト
-        $output = shell_exec("curl -s -o /dev/null -w '%{http_code}' --max-time 5 " . $url);
-        $ms     = (int) ((microtime(true) - $start) * 1000);
+        try {
+            // 疎通確認: HTTP GET で接続テスト（タイムアウト5秒）
+            $response = \Illuminate\Support\Facades\Http::timeout(5)->get($url);
+            $status   = $response->status();
+        } catch (\Exception $e) {
+            $status = 0;
+        }
 
-        // SSRF / CMDi 計装
-        if (class_exists(AppEvent::class)) {
-            if (AppEvent::looksMalicious($url, 'ssrf')) {
-                AppEvent::record('ssrf', 'high', [
-                    'payload'        => mb_substr($url, 0, 255),
-                    'cmd.output'     => mb_substr((string) $output, 0, 255),
-                    'cmd.duration_ms'=> $ms,
-                    'uri'            => $request->fullUrl(),
-                    'ip'             => $request->ip(),
-                    'user_agent'     => $request->userAgent(),
-                ]);
-            }
-            if (AppEvent::looksMalicious($url, 'cmd')) {
-                AppEvent::record('cmd_injection', 'high', [
-                    'payload'         => mb_substr($url, 0, 255),
-                    'cmd.output_bytes'=> strlen((string) $output),
-                    'cmd.duration_ms' => $ms,
-                    'uri'             => $request->fullUrl(),
-                    'ip'              => $request->ip(),
-                    'user_agent'      => $request->userAgent(),
-                ]);
-            }
+        $ms = (int) ((microtime(true) - $start) * 1000);
+
+        // SSRF 計装
+        if (class_exists(AppEvent::class) && AppEvent::looksMalicious($url, 'ssrf')) {
+            AppEvent::record('ssrf', 'high', [
+                'payload'         => mb_substr($url, 0, 255),
+                'http.status'     => $status,
+                'cmd.duration_ms' => $ms,
+                'uri'             => $request->fullUrl(),
+                'ip'              => $request->ip(),
+                'user_agent'      => $request->userAgent(),
+            ]);
         }
 
         return response()->json([
-            'status'      => $output,
+            'status'      => $status,
             'duration_ms' => $ms,
         ]);
     }
