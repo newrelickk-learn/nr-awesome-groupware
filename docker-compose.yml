@@ -36,7 +36,7 @@ services:
   # ---- app-base: NRエージェントのみ ----
   app-base:
     build:
-      context: ..
+      context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
       target: app-base
     ports:
@@ -67,7 +67,7 @@ services:
   # ---- app-attrs: ext-lv1 (Transactionカスタム属性) ----
   app-attrs:
     build:
-      context: ..
+      context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
       target: app-attrs
     ports:
@@ -99,7 +99,7 @@ services:
   # ---- app-security: ext-lv2 (カスタムイベント + lv1) ----
   app-security:
     build:
-      context: ..
+      context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
       target: app-security
     ports:
