@@ -1,0 +1,9 @@
+; entrypoint.sh が envsubst で生成する New Relic 設定ファイル
+newrelic.license = "${NEW_RELIC_LICENSE_KEY}"
+newrelic.appname = "${NEW_RELIC_APP_NAME}"
+newrelic.distributed_tracing_enabled = true
+newrelic.daemon.collector_host = "${NEW_RELIC_COLLECTOR_HOST}"
+newrelic.custom_insights_events.max_samples_stored = 10000
+
+; デーモンはentrypoint.shで事前に単独起動するため自動起動を抑制する
+newrelic.daemon.dont_launch = 3
