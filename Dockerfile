@@ -35,6 +35,12 @@ RUN composer install --no-dev --optimize-autoloader \
     && mkdir -p /var/log/nginx \
     && touch /var/log/nginx/access.log /var/log/nginx/error.log
 
+# php-fpm: 10並列リクエストに対応するためworker数を増やす
+RUN sed -i \
+    -e 's/pm.max_children = 5/pm.max_children = 20/' \
+    -e 's/pm.max_spare_servers = 3/pm.max_spare_servers = 10/' \
+    /usr/local/etc/php-fpm.d/www.conf
+
 COPY nr-awesome-groupware/docker/nginx.conf /etc/nginx/sites-available/default
 COPY nr-awesome-groupware/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY nr-awesome-groupware/docker/newrelic-env.ini.template /usr/local/etc/php/conf.d/zz-newrelic-env.ini.template
