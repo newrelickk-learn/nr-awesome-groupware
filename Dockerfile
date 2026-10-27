@@ -31,7 +31,9 @@ COPY nr-php-security-extension/packages/ /var/www/html/nr-ext-packages/
 RUN composer install --no-dev --optimize-autoloader \
     && npm ci \
     && npm run build \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && mkdir -p /var/log/nginx \
+    && touch /var/log/nginx/access.log /var/log/nginx/error.log
 
 COPY nr-awesome-groupware/docker/nginx.conf /etc/nginx/sites-available/default
 COPY nr-awesome-groupware/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
