@@ -41,7 +41,7 @@
     <!-- 検索結果 -->
     <div class="mb-4">
         <p class="text-sm text-gray-600">
-            「<strong>{{ $query }}</strong>」の検索結果: {{ count($results) }} 件
+            「<strong>{!! $query !!}</strong>」の検索結果: {{ count($results) }} 件
         </p>
     </div>
 

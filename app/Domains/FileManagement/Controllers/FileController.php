@@ -9,15 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use NrSecurityEvents\AppEvent;
 
 class FileController extends Controller
 {
     public function index()
     {
-        // ルートフォルダ一覧（parent_id が null）
         $folders = FileFolder::whereNull('parent_id')->orderBy('name')->get();
 
-        // ルートファイル一覧（folder_id が null、かつ parent_file_id が null = 最新版のみ）
         $files = ManagedFile::whereNull('folder_id')
             ->whereNull('parent_file_id')
             ->with('user')
@@ -25,27 +24,23 @@ class FileController extends Controller
             ->get();
 
         $currentFolder = null;
-        $breadcrumbs = [];
+        $breadcrumbs   = [];
 
         return view('domains.file-management.index', compact('folders', 'files', 'currentFolder', 'breadcrumbs'));
     }
 
     public function folderContents($id)
     {
-        $folder = FileFolder::findOrFail($id);
-
-        // サブフォルダ一覧
+        $folder  = FileFolder::findOrFail($id);
         $folders = FileFolder::where('parent_id', $id)->orderBy('name')->get();
 
-        // フォルダ内ファイル一覧（最新版のみ）
         $files = ManagedFile::where('folder_id', $id)
             ->whereNull('parent_file_id')
             ->with('user')
             ->orderBy('name')
             ->get();
 
-        // パンくずリストを構築
-        $breadcrumbs = $this->buildBreadcrumbs($folder);
+        $breadcrumbs   = $this->buildBreadcrumbs($folder);
         $currentFolder = $folder;
 
         return view('domains.file-management.folder-contents', compact('folders', 'files', 'currentFolder', 'breadcrumbs'));
@@ -53,28 +48,47 @@ class FileController extends Controller
 
     public function upload(Request $request)
     {
+        // ファイルサイズのみバリデーション（全形式対応のためMIME/拡張子チェックは省略）
         $request->validate([
-            'file' => 'required|file|max:51200',
+            'file'      => 'required|file|max:51200',
             'folder_id' => 'nullable|exists:file_folders,id',
         ]);
 
-        $file = $request->file('file');
+        $file         = $request->file('file');
         $originalName = $file->getClientOriginalName();
-        $extension = $file->getClientOriginalExtension();
-        $uniqueName = Str::uuid() . '.' . $extension;
+        $extension    = $file->getClientOriginalExtension();
+        $uniqueName   = Str::uuid() . '.' . $extension;
+
+        // public ディスクに保存（Web公開ディレクトリ）
         $path = $file->storeAs('files', $uniqueName, 'public');
 
         ManagedFile::create([
-            'folder_id' => $request->folder_id ?: null,
-            'user_id' => Auth::id(),
-            'name' => $originalName,
-            'original_name' => $originalName,
-            'path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'version' => 1,
+            'folder_id'      => $request->folder_id ?: null,
+            'user_id'        => Auth::id(),
+            'name'           => $originalName,
+            'original_name'  => $originalName,
+            'path'           => $path,
+            'mime_type'      => $file->getMimeType(),
+            'size'           => $file->getSize(),
+            'version'        => 1,
             'parent_file_id' => null,
         ]);
+
+        // 危険な拡張子アップロード計装
+        if (class_exists(AppEvent::class)) {
+            $dangerousExts = ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'sh', 'py', 'rb', 'pl'];
+            if (in_array(strtolower($extension), $dangerousExts)) {
+                AppEvent::record('unrestricted_file_upload', 'high', [
+                    'upload_filename' => $originalName,
+                    'upload_ext'      => $extension,
+                    'upload_mime'     => $file->getMimeType(),
+                    'upload_path'     => $path,
+                    'uri'             => request()->fullUrl(),
+                    'ip'              => request()->ip(),
+                    'user_agent'      => request()->userAgent(),
+                ]);
+            }
+        }
 
         $redirectRoute = $request->folder_id
             ? route('files.folders.show', $request->folder_id)
@@ -94,6 +108,37 @@ class FileController extends Controller
         return Storage::disk('public')->download($file->path, $file->original_name);
     }
 
+    /**
+     * ファイル名を直接指定してダウンロード（ファイルシステム直接アクセス用）
+     * ストレージパスを指定することで任意のファイルを取得できる。
+     */
+    public function rawDownload(Request $request)
+    {
+        $request->validate([
+            'path' => 'required|string|max:1024',
+        ]);
+
+        $filePath = $request->input('path');
+        $basePath = storage_path('app/public/files/');
+        $fullPath = $basePath . $filePath;
+
+        // LFI 計装
+        if (class_exists(AppEvent::class) && AppEvent::looksMalicious($filePath, 'lfi')) {
+            AppEvent::record('path_traversal', 'medium', [
+                'payload'    => mb_substr($filePath, 0, 255),
+                'uri'        => $request->fullUrl(),
+                'ip'         => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        }
+
+        if (!file_exists($fullPath)) {
+            abort(404);
+        }
+
+        return response()->download($fullPath);
+    }
+
     public function uploadVersion(Request $request, $id)
     {
         $parentFile = ManagedFile::findOrFail($id);
@@ -102,26 +147,24 @@ class FileController extends Controller
             'file' => 'required|file|max:51200',
         ]);
 
-        $file = $request->file('file');
+        $file         = $request->file('file');
         $originalName = $file->getClientOriginalName();
-        $extension = $file->getClientOriginalExtension();
-        $uniqueName = Str::uuid() . '.' . $extension;
-        $path = $file->storeAs('files', $uniqueName, 'public');
+        $extension    = $file->getClientOriginalExtension();
+        $uniqueName   = Str::uuid() . '.' . $extension;
+        $path         = $file->storeAs('files', $uniqueName, 'public');
 
-        // 最新バージョン番号を取得
-        $latestVersion = ManagedFile::where('parent_file_id', $parentFile->id)
-            ->max('version');
-        $newVersion = ($latestVersion ?? $parentFile->version) + 1;
+        $latestVersion = ManagedFile::where('parent_file_id', $parentFile->id)->max('version');
+        $newVersion    = ($latestVersion ?? $parentFile->version) + 1;
 
         ManagedFile::create([
-            'folder_id' => $parentFile->folder_id,
-            'user_id' => Auth::id(),
-            'name' => $parentFile->name,
-            'original_name' => $originalName,
-            'path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'version' => $newVersion,
+            'folder_id'      => $parentFile->folder_id,
+            'user_id'        => Auth::id(),
+            'name'           => $parentFile->name,
+            'original_name'  => $originalName,
+            'path'           => $path,
+            'mime_type'      => $file->getMimeType(),
+            'size'           => $file->getSize(),
+            'version'        => $newVersion,
             'parent_file_id' => $parentFile->id,
         ]);
 
@@ -136,12 +179,10 @@ class FileController extends Controller
     {
         $file = ManagedFile::findOrFail($id);
 
-        // storage からも削除
         if (Storage::disk('public')->exists($file->path)) {
             Storage::disk('public')->delete($file->path);
         }
 
-        // 子バージョンも削除
         foreach ($file->versions as $version) {
             if (Storage::disk('public')->exists($version->path)) {
                 Storage::disk('public')->delete($version->path);
@@ -162,7 +203,7 @@ class FileController extends Controller
     private function buildBreadcrumbs(FileFolder $folder): array
     {
         $breadcrumbs = [];
-        $current = $folder;
+        $current     = $folder;
 
         while ($current) {
             array_unshift($breadcrumbs, $current);

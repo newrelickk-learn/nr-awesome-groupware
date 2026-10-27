@@ -14,6 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
+
+        // API的に利用されるエンドポイントはCSRF検証を除外
+        $middleware->validateCsrfTokens(except: [
+            'users/*/avatar',
+            'users/*',
+            'files/download-raw',
+            'chat/groups/*/webhook-test',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

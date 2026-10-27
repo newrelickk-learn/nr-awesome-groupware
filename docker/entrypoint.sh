@@ -26,7 +26,7 @@ mkdir -p /var/log/newrelic /run
 
 # MySQL 待機（最大60秒）
 php -r '
-$host = getenv("DB_HOST") ?: "db";
+$host = getenv("DB_HOST") ?: "db-base";
 $port = (int)(getenv("DB_PORT") ?: 3306);
 for ($i = 0; $i < 30; $i++) {
     $conn = @fsockopen($host, $port, $errno, $errstr, 1);
@@ -37,5 +37,8 @@ exit(1);
 ' && echo "DB ready" || echo "DB wait timed out, continuing"
 
 php artisan migrate --force --seed || echo "migrate/seed failed (continuing)"
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 
-exec php artisan serve --host=0.0.0.0 --port=8080
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf

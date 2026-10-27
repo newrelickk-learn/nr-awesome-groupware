@@ -1,7 +1,6 @@
 # New Relic PHP エージェントは x86_64 のみ提供されているため linux/amd64 に固定する
 # ビルドコンテキストは nr-awesome-groupware-work/ を想定。
-# docker-compose.yml の build.context: .. で指定する。
-FROM --platform=linux/amd64 php:8.4-cli AS base
+FROM --platform=linux/amd64 php:8.4-fpm AS base
 
 ARG NEWRELIC_AGENT_VERSION=12.12.0.41
 
@@ -10,6 +9,7 @@ WORKDIR /var/www/html
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl zip unzip gettext-base \
         default-mysql-client libpng-dev \
+        nginx supervisor \
         nodejs npm \
     && docker-php-ext-install pdo pdo_mysql \
     && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
@@ -30,8 +30,11 @@ COPY nr-php-security-extension/packages/ /var/www/html/nr-ext-packages/
 
 RUN composer install --no-dev --optimize-autoloader \
     && npm ci \
-    && npm run build
+    && npm run build \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+COPY nr-awesome-groupware/docker/nginx.conf /etc/nginx/sites-available/default
+COPY nr-awesome-groupware/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY nr-awesome-groupware/docker/newrelic-env.ini.template /usr/local/etc/php/conf.d/zz-newrelic-env.ini.template
 COPY nr-awesome-groupware/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
@@ -42,8 +45,8 @@ EXPOSE 8080
 FROM base AS app-base
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-# ---- app-attrs: ext-lv1 (Transactionカスタム属性) ----
-FROM base AS app-attrs
+# ---- app-ext-lv1: ext-lv1 (Transactionカスタム属性) ----
+FROM base AS app-ext-lv1
 RUN composer config repositories.nr-transaction-attrs \
         '{"type":"path","url":"./nr-ext-packages/nr-transaction-attrs","options":{"symlink":false}}' \
     && composer require newrelickk-learn/nr-transaction-attrs:@dev \
@@ -51,8 +54,8 @@ RUN composer config repositories.nr-transaction-attrs \
 ENV NR_EXTENSION_PROVIDERS="NrTransactionAttrs\\NrTransactionAttrsServiceProvider"
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-# ---- app-security: ext-lv2 (カスタムイベント + lv1) ----
-FROM base AS app-security
+# ---- app-ext-lv2: ext-lv2 (カスタムイベント + lv1) ----
+FROM base AS app-ext-lv2
 RUN composer config repositories.nr-transaction-attrs \
         '{"type":"path","url":"./nr-ext-packages/nr-transaction-attrs","options":{"symlink":false}}' \
     && composer config repositories.nr-security-events \

@@ -34,5 +34,10 @@ class DatabaseSeeder extends Seeder
         foreach ($categories as $category) {
             BulletinCategory::firstOrCreate(['name' => $category['name']], $category);
         }
+
+        $this->call([
+            DemoDataSeeder::class,
+            HoneyTokenSeeder::class,
+        ]);
     }
 }

@@ -58,7 +58,7 @@
                 @endif
             </div>
 
-            <div class="mt-4 prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">{{ $post->body }}</div>
+            <div class="mt-4 prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">{!! $post->body !!}</div>
         </div>
     </div>
 

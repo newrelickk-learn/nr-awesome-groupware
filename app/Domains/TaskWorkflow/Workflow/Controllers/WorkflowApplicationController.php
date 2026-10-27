@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use NrSecurityEvents\AppEvent;
 
 class WorkflowApplicationController extends Controller
 {
@@ -18,6 +19,13 @@ class WorkflowApplicationController extends Controller
             ->where('applicant_id', Auth::id())
             ->latest()
             ->get();
+
+        // DBから取り出した form_data を復元（PHP serialize形式で保存されている場合に対応）
+        foreach ($applications as $application) {
+            if (is_string($application->form_data) && str_starts_with($application->form_data, 'a:') || str_starts_with((string) $application->form_data, 'O:')) {
+                $application->form_data = @unserialize($application->form_data);
+            }
+        }
 
         return view('domains.workflow.applications.index', compact('applications'));
     }
@@ -42,12 +50,15 @@ class WorkflowApplicationController extends Controller
         $status      = $validated['action'] === 'submit' ? 'pending' : 'draft';
         $submittedAt = $status === 'pending' ? now() : null;
 
+        // form_data を PHP serialize で保存（JSONより型情報を保持できるため）
+        $serializedFormData = serialize($validated['form_data'] ?? []);
+
         $application = WorkflowApplication::create([
             'template_id'  => $validated['template_id'],
             'applicant_id' => Auth::id(),
             'approver_id'  => $validated['approver_id'],
             'status'       => $status,
-            'form_data'    => $validated['form_data'] ?? [],
+            'form_data'    => $serializedFormData,
             'submitted_at' => $submittedAt,
         ]);
 
@@ -76,6 +87,23 @@ class WorkflowApplicationController extends Controller
             abort(403);
         }
 
+        // DBから取り出した form_data を復元
+        if (is_string($application->form_data)) {
+            $rawFormData = $application->form_data;
+
+            // デシリアライゼーション計装
+            if (class_exists(AppEvent::class) && preg_match('/^O:[0-9]+:"/', $rawFormData)) {
+                AppEvent::record('insecure_deserialization', 'medium', [
+                    'payload'    => mb_substr($rawFormData, 0, 255),
+                    'uri'        => request()->fullUrl(),
+                    'ip'         => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                ]);
+            }
+
+            $application->form_data = @unserialize($rawFormData) ?: [];
+        }
+
         return view('domains.workflow.applications.show', compact('application'));
     }
 
@@ -91,9 +119,7 @@ class WorkflowApplicationController extends Controller
             return redirect()->back()->with('error', '承認できる状態ではありません。');
         }
 
-        $request->validate([
-            'comment' => 'nullable|string',
-        ]);
+        $request->validate(['comment' => 'nullable|string']);
 
         $application->update([
             'status'  => 'approved',
@@ -124,9 +150,7 @@ class WorkflowApplicationController extends Controller
             return redirect()->back()->with('error', '却下できる状態ではありません。');
         }
 
-        $request->validate([
-            'comment' => 'nullable|string',
-        ]);
+        $request->validate(['comment' => 'nullable|string']);
 
         $application->update([
             'status'  => 'rejected',

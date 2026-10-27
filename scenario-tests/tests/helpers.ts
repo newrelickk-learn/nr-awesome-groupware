@@ -11,7 +11,6 @@ export async function login(page: Page, user: UserAccount): Promise<void> {
 
 export async function logout(page: Page): Promise<void> {
   await page.goto('/dashboard');
-  // Laravelのログアウトはformのsubmit
   const logoutForm = page.locator('form[action*="logout"]').first();
   if (await logoutForm.isVisible()) {
     await logoutForm.locator('button[type="submit"]').click();
@@ -20,7 +19,6 @@ export async function logout(page: Page): Promise<void> {
   }
 }
 
-/** ページが存在するか確認（404/500で中断しない） */
 export async function safeGoto(page: Page, url: string): Promise<boolean> {
   try {
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -30,11 +28,7 @@ export async function safeGoto(page: Page, url: string): Promise<boolean> {
   }
 }
 
-/** フォームが存在すれば送信して成功とみなす */
-export async function submitIfExists(
-  page: Page,
-  selector: string,
-): Promise<void> {
+export async function submitIfExists(page: Page, selector: string): Promise<void> {
   const el = page.locator(selector).first();
   if (await el.isVisible({ timeout: 3000 }).catch(() => false)) {
     await el.click();

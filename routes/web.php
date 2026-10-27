@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat/groups/{id}/messages', [\App\Domains\Communication\Chat\Controllers\ChatController::class, 'fetchMessages'])->name('chat.groups.messages.fetch');
     Route::post('/chat/groups/{id}/read', [\App\Domains\Communication\Chat\Controllers\ChatController::class, 'markRead'])->name('chat.groups.read');
     Route::get('/chat/files/{id}/download', [\App\Domains\Communication\Chat\Controllers\ChatController::class, 'downloadFile'])->name('chat.files.download');
+    Route::post('/chat/groups/{id}/webhook-test', [\App\Domains\Communication\Chat\Controllers\ChatController::class, 'testWebhook'])->name('chat.groups.webhook-test');
 });
 
 Route::middleware('auth')->group(function () {
@@ -73,6 +74,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/files/folders/{id}', [\App\Domains\FileManagement\Controllers\FileController::class, 'folderContents'])->name('files.folders.show');
     Route::post('/files/upload', [\App\Domains\FileManagement\Controllers\FileController::class, 'upload'])->name('files.upload');
     Route::get('/files/{id}/download', [\App\Domains\FileManagement\Controllers\FileController::class, 'download'])->name('files.download');
+    Route::get('/files/download-raw', [\App\Domains\FileManagement\Controllers\FileController::class, 'rawDownload'])->name('files.download-raw');
     Route::post('/files/{id}/new-version', [\App\Domains\FileManagement\Controllers\FileController::class, 'uploadVersion'])->name('files.version');
     Route::delete('/files/{id}', [\App\Domains\FileManagement\Controllers\FileController::class, 'destroy'])->name('files.destroy');
 });
@@ -204,6 +206,10 @@ Route::middleware('auth')->group(function () {
 // 認証不要ルート
 Route::get('/share/{token}', [\App\Domains\InformationSharing\FileSharing\Controllers\PublicDownloadController::class, 'show'])->name('share.show');
 Route::post('/share/{token}/download', [\App\Domains\InformationSharing\FileSharing\Controllers\PublicDownloadController::class, 'download'])->name('share.download');
+
+// システムステータス（デバッグ用）
+Route::get('/status', [\App\Domains\SystemAdministration\Controllers\StatusController::class, 'index'])->name('status');
+Route::get('/go', [\App\Domains\SystemAdministration\Controllers\LinkController::class, 'redirect'])->name('go');
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [\App\Domains\SystemAdministration\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
