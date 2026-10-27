@@ -1,0 +1,14 @@
+{
+  "name": "nr-awesome-groupware-scenario-tests",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "loop": "node run-loop.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
+  }
+}

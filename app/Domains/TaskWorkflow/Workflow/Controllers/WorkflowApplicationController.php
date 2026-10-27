@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Domains\TaskWorkflow\Workflow\Controllers;
+
+use App\Domains\NotificationSystem\Services\NotificationService;
+use App\Domains\TaskWorkflow\Workflow\Models\WorkflowApplication;
+use App\Domains\TaskWorkflow\Workflow\Models\WorkflowTemplate;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class WorkflowApplicationController extends Controller
+{
+    public function index()
+    {
+        $applications = WorkflowApplication::with(['template', 'approver'])
+            ->where('applicant_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('domains.workflow.applications.index', compact('applications'));
+    }
+
+    public function create($templateId)
+    {
+        $template = WorkflowTemplate::findOrFail($templateId);
+        $users    = User::where('id', '!=', Auth::id())->orderBy('name')->get();
+
+        return view('domains.workflow.applications.create', compact('template', 'users'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'template_id' => 'required|exists:workflow_templates,id',
+            'approver_id' => 'required|exists:users,id',
+            'action'      => 'required|in:draft,submit',
+            'form_data'   => 'nullable|array',
+        ]);
+
+        $status      = $validated['action'] === 'submit' ? 'pending' : 'draft';
+        $submittedAt = $status === 'pending' ? now() : null;
+
+        $application = WorkflowApplication::create([
+            'template_id'  => $validated['template_id'],
+            'applicant_id' => Auth::id(),
+            'approver_id'  => $validated['approver_id'],
+            'status'       => $status,
+            'form_data'    => $validated['form_data'] ?? [],
+            'submitted_at' => $submittedAt,
+        ]);
+
+        if ($status === 'pending' && $application->approver_id) {
+            app(NotificationService::class)->send(
+                (int) $application->approver_id,
+                'workflow_approval_requested',
+                '承認申請が届きました',
+                Auth::user()->name . ' さんから承認申請が届いています。',
+                route('workflow.applications.show', $application->id)
+            );
+        }
+
+        return redirect()->route('workflow.applications.show', $application->id)
+            ->with('success', $status === 'pending' ? '申請を提出しました。' : '下書きを保存しました。');
+    }
+
+    public function show($id)
+    {
+        $application = WorkflowApplication::with(['template', 'applicant', 'approver'])->findOrFail($id);
+
+        if (
+            $application->applicant_id !== Auth::id() &&
+            $application->approver_id !== Auth::id()
+        ) {
+            abort(403);
+        }
+
+        return view('domains.workflow.applications.show', compact('application'));
+    }
+
+    public function approve(Request $request, $id)
+    {
+        $application = WorkflowApplication::findOrFail($id);
+
+        if ($application->approver_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if ($application->status !== 'pending') {
+            return redirect()->back()->with('error', '承認できる状態ではありません。');
+        }
+
+        $request->validate([
+            'comment' => 'nullable|string',
+        ]);
+
+        $application->update([
+            'status'  => 'approved',
+            'comment' => $request->input('comment'),
+        ]);
+
+        app(NotificationService::class)->send(
+            $application->applicant_id,
+            'workflow_approved',
+            '申請が承認されました',
+            "「{$application->template->name}」の申請が承認されました。",
+            route('workflow.applications.show', $application->id)
+        );
+
+        return redirect()->route('workflow.approvals')
+            ->with('success', '申請を承認しました。');
+    }
+
+    public function reject(Request $request, $id)
+    {
+        $application = WorkflowApplication::findOrFail($id);
+
+        if ($application->approver_id !== Auth::id()) {
+            abort(403);
+        }
+
+        if ($application->status !== 'pending') {
+            return redirect()->back()->with('error', '却下できる状態ではありません。');
+        }
+
+        $request->validate([
+            'comment' => 'nullable|string',
+        ]);
+
+        $application->update([
+            'status'  => 'rejected',
+            'comment' => $request->input('comment'),
+        ]);
+
+        app(NotificationService::class)->send(
+            $application->applicant_id,
+            'workflow_rejected',
+            '申請が却下されました',
+            "「{$application->template->name}」の申請が却下されました。",
+            route('workflow.applications.show', $application->id)
+        );
+
+        return redirect()->route('workflow.approvals')
+            ->with('success', '申請を却下しました。');
+    }
+
+    public function approvals()
+    {
+        $applications = WorkflowApplication::with(['template', 'applicant'])
+            ->where('approver_id', Auth::id())
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
+
+        return view('domains.workflow.applications.approvals', compact('applications'));
+    }
+}
