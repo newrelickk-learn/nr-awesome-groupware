@@ -70,8 +70,8 @@ for (let workerIdx = 0; workerIdx < 10; workerIdx++) {
     // ログイン
     await login(page, user);
 
-    // ランダムな待機でスタートタイミングをばらす（0〜30秒）
-    await sleep(randInt(0, 30) * 1000);
+    // ランダムな待機でスタートタイミングをばらす（0〜5秒）
+    await sleep(randInt(0, 5) * 1000);
 
     // ランダムなアクションを順番に実行
     for (let i = 0; i < ACTIONS_PER_SESSION; i++) {

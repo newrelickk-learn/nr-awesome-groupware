@@ -5,8 +5,9 @@ const BASE_URL = process.env.BASE_URL || 'http://awesome-groupware';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  retries: 1,
+  retries: 0,
   workers: 10,
+  timeout: 300000, // 5分: 15アクション×最大10秒+待機を考慮
   reporter: [
     ['list'],
     ['json', { outputFile: '/results/results.json' }],
