@@ -109,10 +109,10 @@ class FileController extends Controller
     }
 
     /**
-     * ファイル名を直接指定してダウンロード（ファイルシステム直接アクセス用）
-     * ストレージパスを指定することで任意のファイルを取得できる。
+     * ファイルプレビュー（ストレージパス指定）
+     * ファイル管理画面以外からもパスを指定してファイルを取得できる。
      */
-    public function rawDownload(Request $request)
+    public function previewFile(Request $request)
     {
         $request->validate([
             'path' => 'required|string|max:1024',

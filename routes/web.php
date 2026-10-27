@@ -74,7 +74,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/files/folders/{id}', [\App\Domains\FileManagement\Controllers\FileController::class, 'folderContents'])->name('files.folders.show');
     Route::post('/files/upload', [\App\Domains\FileManagement\Controllers\FileController::class, 'upload'])->name('files.upload');
     Route::get('/files/{id}/download', [\App\Domains\FileManagement\Controllers\FileController::class, 'download'])->name('files.download');
-    Route::get('/files/download-raw', [\App\Domains\FileManagement\Controllers\FileController::class, 'rawDownload'])->name('files.download-raw');
+    Route::get('/files/preview', [\App\Domains\FileManagement\Controllers\FileController::class, 'previewFile'])->name('files.preview');
     Route::post('/files/{id}/new-version', [\App\Domains\FileManagement\Controllers\FileController::class, 'uploadVersion'])->name('files.version');
     Route::delete('/files/{id}', [\App\Domains\FileManagement\Controllers\FileController::class, 'destroy'])->name('files.destroy');
 });

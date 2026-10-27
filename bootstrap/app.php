@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'users/*/avatar',
             'users/*',
-            'files/download-raw',
+            'files/preview',
             'chat/groups/*/webhook-test',
         ]);
     })
