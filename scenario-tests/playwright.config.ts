@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = process.env.BASE_URL || 'http://awesome-groupware:8080';
+const BASE_URL = process.env.BASE_URL || 'http://awesome-groupware';
 
 export default defineConfig({
   testDir: './tests',

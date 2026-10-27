@@ -41,7 +41,7 @@ COPY nr-awesome-groupware/docker/newrelic-env.ini.template /usr/local/etc/php/co
 COPY nr-awesome-groupware/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 8080
+EXPOSE 80
 
 # ---- app-base: NRエージェントのみ、カスタム計装なし ----
 FROM base AS app-base

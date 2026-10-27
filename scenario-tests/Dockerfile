@@ -9,7 +9,7 @@ COPY . .
 
 RUN mkdir -p /results
 
-ENV BASE_URL=http://awesome-groupware:8080
+ENV BASE_URL=http://awesome-groupware
 ENV INTERVAL_MINUTES=60
 
 CMD ["node", "run-loop.js"]
