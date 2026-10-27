@@ -1,6 +1,7 @@
 services:
   # ---- データベース (3サービス分) ----
   db-base:
+    container_name: nr-awesome-groupware-db-base
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
@@ -12,6 +13,7 @@ services:
     restart: unless-stopped
 
   db-lv1:
+    container_name: nr-awesome-groupware-db-ext-lv1
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
@@ -23,6 +25,7 @@ services:
     restart: unless-stopped
 
   db-lv2:
+    container_name: nr-awesome-groupware-db-ext-lv2
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS}
@@ -35,6 +38,7 @@ services:
 
   # ---- app-base: NRエージェントのみ ----
   app-base:
+    container_name: nr-awesome-groupware
     build:
       context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
@@ -66,6 +70,7 @@ services:
 
   # ---- app-attrs: ext-lv1 (Transactionカスタム属性) ----
   app-attrs:
+    container_name: nr-awesome-groupware-ext-lv1
     build:
       context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
@@ -98,6 +103,7 @@ services:
 
   # ---- app-security: ext-lv2 (カスタムイベント + lv1) ----
   app-security:
+    container_name: nr-awesome-groupware-ext-lv2
     build:
       context: ${NR_WORK_DIR:-/opt/nr-work}
       dockerfile: nr-awesome-groupware/Dockerfile
@@ -130,6 +136,7 @@ services:
 
   # ---- scenario-tester: 3サービス全部に向けて並列実行 ----
   scenario-tester-base:
+    container_name: nr-awesome-groupware-scenario-tester
     build:
       context: ./scenario-tests
     environment:
@@ -142,6 +149,7 @@ services:
     restart: unless-stopped
 
   scenario-tester-lv1:
+    container_name: nr-awesome-groupware-scenario-tester-ext-lv1
     build:
       context: ./scenario-tests
     environment:
@@ -154,6 +162,7 @@ services:
     restart: unless-stopped
 
   scenario-tester-lv2:
+    container_name: nr-awesome-groupware-scenario-tester-ext-lv2
     build:
       context: ./scenario-tests
     environment:
