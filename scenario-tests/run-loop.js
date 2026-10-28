@@ -4,7 +4,9 @@
  * INTERVAL_MINUTES 環境変数で間隔を変更可能（デフォルト60分）。
  */
 const { execSync } = require('child_process');
-const INTERVAL_MS = (parseInt(process.env.INTERVAL_MINUTES || '60', 10)) * 60 * 1000;
+const INTERVAL_MIN = parseInt(process.env.INTERVAL_MINUTES || '60', 10);
+// 0 の場合は終了後すぐに次を実行（setIntervalは使わずループ）
+const INTERVAL_MS = INTERVAL_MIN * 60 * 1000;
 
 function run() {
   const ts = new Date().toISOString();
@@ -25,7 +27,14 @@ function run() {
 // 初回実行はアプリの起動完了を待つため遅延させる（デフォルト60秒）
 const INITIAL_DELAY_SEC = parseInt(process.env.INITIAL_DELAY_SECONDS || '60', 10);
 console.log(`[${new Date().toISOString()}] Waiting ${INITIAL_DELAY_SEC}s for app to be ready...`);
-setTimeout(() => {
+async function loop() {
   run();
-  setInterval(run, INTERVAL_MS);
-}, INITIAL_DELAY_SEC * 1000);
+  if (INTERVAL_MIN <= 0) {
+    // 間隔なし: 終了後すぐ次を実行
+    setImmediate(loop);
+  } else {
+    setTimeout(loop, INTERVAL_MS);
+  }
+}
+
+setTimeout(loop, INITIAL_DELAY_SEC * 1000);
