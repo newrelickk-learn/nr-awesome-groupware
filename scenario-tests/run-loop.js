@@ -22,5 +22,10 @@ function run() {
   }
 }
 
-run();
-setInterval(run, INTERVAL_MS);
+// 初回実行はアプリの起動完了を待つため遅延させる（デフォルト60秒）
+const INITIAL_DELAY_SEC = parseInt(process.env.INITIAL_DELAY_SECONDS || '60', 10);
+console.log(`[${new Date().toISOString()}] Waiting ${INITIAL_DELAY_SEC}s for app to be ready...`);
+setTimeout(() => {
+  run();
+  setInterval(run, INTERVAL_MS);
+}, INITIAL_DELAY_SEC * 1000);
