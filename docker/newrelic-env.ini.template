@@ -7,3 +7,9 @@ newrelic.custom_insights_events.max_samples_stored = 10000
 
 ; デーモンはentrypoint.shで事前に単独起動するため自動起動を抑制する
 newrelic.daemon.dont_launch = 3
+
+; Application Logging（ログ転送・コンテキスト付与）
+newrelic.application_logging.enabled = true
+newrelic.application_logging.forwarding.enabled = true
+newrelic.application_logging.forwarding.log_level = info
+newrelic.application_logging.local_decorating.enabled = false
