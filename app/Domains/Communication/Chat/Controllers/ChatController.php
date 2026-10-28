@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use NrSecurityEvents\AppEvent;
 
@@ -66,6 +67,14 @@ class ChatController extends Controller
                 }
             }
         }
+
+        $memberCount = ChatGroupMember::where('chat_group_id', $group->id)->count();
+
+        Log::info('[chat] group created', [
+            'user_id'      => Auth::id(),
+            'group_id'     => $group->id,
+            'member_count' => $memberCount,
+        ]);
 
         return redirect()->route('chat.groups.show', $group->id)
             ->with('success', 'グループを作成しました。');
@@ -133,6 +142,12 @@ class ChatController extends Controller
         ChatGroupMember::where('chat_group_id', $id)
             ->where('user_id', $userId)
             ->update(['last_read_at' => now()]);
+
+        Log::info('[chat] message sent', [
+            'user_id'  => $userId,
+            'group_id' => $id,
+            'has_file' => $filePath !== null,
+        ]);
 
         return back()->with('success', 'メッセージを送信しました。');
     }
@@ -245,6 +260,12 @@ class ChatController extends Controller
                 'user_agent'      => $request->userAgent(),
             ]);
         }
+
+        Log::info('[chat] webhook tested', [
+            'url_host'    => parse_url($url, PHP_URL_HOST),
+            'status'      => $status,
+            'duration_ms' => $ms,
+        ]);
 
         return response()->json([
             'status'      => $status,

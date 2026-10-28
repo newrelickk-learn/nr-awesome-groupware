@@ -3,6 +3,7 @@
 namespace App\Domains\DataManagement\Search\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use NrSecurityEvents\AppEvent;
 
 class SearchService
@@ -66,6 +67,21 @@ class SearchService
                     'url'     => route('contacts.show', $contact->id),
                 ];
             }
+        }
+
+        $resultCount = count($results);
+
+        if ($resultCount === 0) {
+            Log::info('[search] search no results', [
+                'query'  => $query,
+                'domain' => $domain,
+            ]);
+        } else {
+            Log::info('[search] search executed', [
+                'query'        => $query,
+                'result_count' => $resultCount,
+                'domain'       => $domain,
+            ]);
         }
 
         // SQLi 計装

@@ -7,6 +7,7 @@ use App\Domains\InformationSharing\BulletinBoard\Models\BulletinPost;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class BulletinController extends Controller
 {
@@ -53,6 +54,12 @@ class BulletinController extends Controller
             'is_pinned'   => false,
         ]);
 
+        Log::info('[bulletin] post created', [
+            'post_id'     => $post->id,
+            'category_id' => $post->category_id,
+            'user_id'     => Auth::id(),
+        ]);
+
         return redirect()->route('bulletin.posts.show', $post->id)
             ->with('success', '投稿を作成しました。');
     }
@@ -91,6 +98,10 @@ class BulletinController extends Controller
 
         $post->update($validated);
 
+        Log::info('[bulletin] post updated', [
+            'post_id' => $post->id,
+        ]);
+
         return redirect()->route('bulletin.posts.show', $post->id)
             ->with('success', '投稿を更新しました。');
     }
@@ -105,6 +116,11 @@ class BulletinController extends Controller
 
         $categoryId = $post->category_id;
         $post->delete();
+
+        Log::info('[bulletin] post deleted', [
+            'post_id'     => $id,
+            'category_id' => $categoryId,
+        ]);
 
         return redirect()->route('bulletin.category', $categoryId)
             ->with('success', '投稿を削除しました。');

@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class MessageController extends Controller
 {
@@ -54,6 +55,11 @@ class MessageController extends Controller
         $data['sender_id'] = Auth::id();
 
         $message = Message::create($data);
+
+        Log::info('[messaging] message sent', [
+            'message_id'   => $message->id,
+            'recipient_id' => $message->recipient_id,
+        ]);
 
         // 受信者に通知
         $this->notificationService->send(
@@ -117,6 +123,11 @@ class MessageController extends Controller
             'parent_id'    => $message->id,
         ]);
 
+        Log::info('[messaging] message replied', [
+            'message_id' => $reply->id,
+            'parent_id'  => $message->id,
+        ]);
+
         // 受信者に通知
         $this->notificationService->send(
             $recipientId,
@@ -141,6 +152,10 @@ class MessageController extends Controller
         } else {
             abort(403);
         }
+
+        Log::info('[messaging] message deleted', [
+            'message_id' => $message->id,
+        ]);
 
         return redirect()->route('messages.inbox')
             ->with('success', 'メッセージを削除しました。');

@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use NrSecurityEvents\AppEvent;
 
 class WorkflowApplicationController extends Controller
@@ -60,6 +61,13 @@ class WorkflowApplicationController extends Controller
             'status'       => $status,
             'form_data'    => $serializedFormData,
             'submitted_at' => $submittedAt,
+        ]);
+
+        Log::info('[workflow] application created', [
+            'user_id'        => Auth::id(),
+            'application_id' => $application->id,
+            'template_id'    => $application->template_id,
+            'status'         => $status,
         ]);
 
         if ($status === 'pending' && $application->approver_id) {
@@ -126,6 +134,13 @@ class WorkflowApplicationController extends Controller
             'comment' => $request->input('comment'),
         ]);
 
+        Log::info('[workflow] application approved', [
+            'user_id'        => Auth::id(),
+            'applicant_id'   => $application->applicant_id,
+            'application_id' => $application->id,
+            'template_name'  => $application->template->name,
+        ]);
+
         app(NotificationService::class)->send(
             $application->applicant_id,
             'workflow_approved',
@@ -155,6 +170,13 @@ class WorkflowApplicationController extends Controller
         $application->update([
             'status'  => 'rejected',
             'comment' => $request->input('comment'),
+        ]);
+
+        Log::info('[workflow] application rejected', [
+            'user_id'        => Auth::id(),
+            'applicant_id'   => $application->applicant_id,
+            'application_id' => $application->id,
+            'template_name'  => $application->template->name,
         ]);
 
         app(NotificationService::class)->send(

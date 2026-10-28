@@ -7,6 +7,7 @@ use App\Domains\FileManagement\Models\ManagedFile;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use NrSecurityEvents\AppEvent;
@@ -62,7 +63,7 @@ class FileController extends Controller
         // public ディスクに保存（Web公開ディレクトリ）
         $path = $file->storeAs('files', $uniqueName, 'public');
 
-        ManagedFile::create([
+        $managedFile = ManagedFile::create([
             'folder_id'      => $request->folder_id ?: null,
             'user_id'        => Auth::id(),
             'name'           => $originalName,
@@ -72,6 +73,13 @@ class FileController extends Controller
             'size'           => $file->getSize(),
             'version'        => 1,
             'parent_file_id' => null,
+        ]);
+
+        Log::info('[file] file uploaded', [
+            'file_id'       => $managedFile->id,
+            'original_name' => $originalName,
+            'size'          => $file->getSize(),
+            'mime_type'     => $file->getMimeType(),
         ]);
 
         // 危険な拡張子アップロード計装
@@ -156,7 +164,7 @@ class FileController extends Controller
         $latestVersion = ManagedFile::where('parent_file_id', $parentFile->id)->max('version');
         $newVersion    = ($latestVersion ?? $parentFile->version) + 1;
 
-        ManagedFile::create([
+        $versionFile = ManagedFile::create([
             'folder_id'      => $parentFile->folder_id,
             'user_id'        => Auth::id(),
             'name'           => $parentFile->name,
@@ -166,6 +174,10 @@ class FileController extends Controller
             'size'           => $file->getSize(),
             'version'        => $newVersion,
             'parent_file_id' => $parentFile->id,
+        ]);
+
+        Log::info('[file] file version uploaded', [
+            'file_id' => $parentFile->id,
         ]);
 
         $redirectRoute = $parentFile->folder_id
@@ -192,6 +204,10 @@ class FileController extends Controller
 
         $folderId = $file->folder_id;
         $file->delete();
+
+        Log::info('[file] file deleted', [
+            'file_id' => $id,
+        ]);
 
         $redirectRoute = $folderId
             ? route('files.folders.show', $folderId)

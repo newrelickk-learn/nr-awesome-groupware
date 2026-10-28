@@ -8,6 +8,7 @@ use App\Domains\NotificationSystem\Services\NotificationService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class CommentController extends Controller
 {
@@ -21,10 +22,16 @@ class CommentController extends Controller
             'body' => 'required|string',
         ]);
 
-        BulletinComment::create([
+        $comment = BulletinComment::create([
             'post_id' => $post->id,
             'user_id' => Auth::id(),
             'body'    => $validated['body'],
+        ]);
+
+        Log::info('[bulletin] comment created', [
+            'comment_id' => $comment->id,
+            'post_id'    => $post->id,
+            'user_id'    => Auth::id(),
         ]);
 
         // 投稿者が自分以外の場合は通知を送信
@@ -52,6 +59,10 @@ class CommentController extends Controller
 
         $postId = $comment->post_id;
         $comment->delete();
+
+        Log::info('[bulletin] comment deleted', [
+            'comment_id' => $id,
+        ]);
 
         return redirect()->route('bulletin.posts.show', $postId)
             ->with('success', 'コメントを削除しました。');

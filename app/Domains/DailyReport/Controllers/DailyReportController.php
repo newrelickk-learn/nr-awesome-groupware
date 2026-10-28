@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use NrSecurityEvents\AppEvent;
 
 class DailyReportController extends Controller
@@ -62,6 +63,12 @@ class DailyReportController extends Controller
 
         $report = DailyReport::create([...$validated, 'user_id' => Auth::id()]);
 
+        Log::info('[daily_report] report created', [
+            'report_id'   => $report->id,
+            'report_date' => $report->report_date,
+            'user_id'     => Auth::id(),
+        ]);
+
         return redirect()->route('daily-reports.show', $report->id)->with('success', '日報を作成しました。');
     }
 
@@ -114,6 +121,10 @@ class DailyReportController extends Controller
 
         $report->update($validated);
 
+        Log::info('[daily_report] report updated', [
+            'report_id' => $report->id,
+        ]);
+
         return redirect()->route('daily-reports.show', $report->id)->with('success', '日報を更新しました。');
     }
 
@@ -126,6 +137,10 @@ class DailyReportController extends Controller
         }
 
         $report->delete();
+
+        Log::info('[daily_report] report deleted', [
+            'report_id' => $id,
+        ]);
 
         return redirect()->route('daily-reports.index')->with('success', '日報を削除しました。');
     }
