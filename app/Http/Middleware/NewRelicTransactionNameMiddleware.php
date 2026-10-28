@@ -19,6 +19,15 @@ class NewRelicTransactionNameMiddleware
             newrelic_name_transaction($method . ' ' . $normalized);
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        if (extension_loaded('newrelic')) {
+            $status = $response->getStatusCode();
+            if ($status === 403 || $status === 404) {
+                newrelic_notice_error("HTTP $status: {$request->method()} {$request->path()}");
+            }
+        }
+
+        return $response;
     }
 }
