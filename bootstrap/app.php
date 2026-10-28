@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'audit.user'  => \App\Http\Middleware\AuditUserAccessMiddleware::class,
         ]);
 
+        $middleware->append(\App\Http\Middleware\NewRelicTransactionNameMiddleware::class);
+
         // API的に利用されるエンドポイントはCSRF検証を除外
         $middleware->validateCsrfTokens(except: [
             'users/*/avatar',
@@ -25,5 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->report(function (\Throwable $e): void {
+            if (extension_loaded('newrelic')) {
+                newrelic_notice_error($e->getMessage(), $e);
+            }
+        });
     })->create();
