@@ -23,7 +23,7 @@ class NewRelicTransactionNameMiddleware
 
         if (extension_loaded('newrelic')) {
             $status = $response->getStatusCode();
-            if ($status === 403 || $status === 404) {
+            if ($status >= 400) {
                 newrelic_notice_error("HTTP $status: {$request->method()} {$request->path()}");
             }
         }
