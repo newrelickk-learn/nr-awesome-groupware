@@ -19,6 +19,15 @@ import { facilityBrowse, facilityReserve } from './scenarios/facility';
 import { contactsBrowse, contactCreate } from './scenarios/contacts';
 import { workflowBrowse, workflowApply, workflowApprove } from './scenarios/workflow';
 import { searchBrowse } from './scenarios/search';
+import {
+  accessNonExistentResource,
+  workflowTemplateNotFound,
+  abandonForm,
+  browseEmptyList,
+  searchNoResults,
+  slowBrowse,
+  bulletinBadCategory,
+} from './scenarios/clumsy';
 
 // 各アクションに相対的な重みを持たせる（閲覧>作成>承認）
 type Action = { fn: (page: import('@playwright/test').Page) => Promise<void>; weight: number };
@@ -45,8 +54,16 @@ const ACTIONS: Action[] = [
   { fn: contactCreate,        weight: 1 },
   { fn: workflowBrowse,       weight: 4 },
   { fn: workflowApply,        weight: 2 },
-  { fn: workflowApprove,      weight: 2 },
-  { fn: searchBrowse,         weight: 5 },
+  { fn: workflowApprove,           weight: 2 },
+  { fn: searchBrowse,              weight: 5 },
+  // てへぺろオペレーション（普通のユーザーがやりがちなミス・空振り）
+  { fn: accessNonExistentResource, weight: 3 },
+  { fn: workflowTemplateNotFound,  weight: 2 },
+  { fn: abandonForm,               weight: 2 },
+  { fn: browseEmptyList,           weight: 2 },
+  { fn: searchNoResults,           weight: 2 },
+  { fn: slowBrowse,                weight: 2 },
+  { fn: bulletinBadCategory,       weight: 1 },
 ];
 
 // 重みに応じてアクションを展開したルーレット配列

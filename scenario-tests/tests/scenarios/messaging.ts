@@ -1,20 +1,22 @@
 import { Page } from '@playwright/test';
 import { ts } from '../helpers';
 
-const RECIPIENT_IDS = ['2', '3', '4', '5', '6'];
-
 export async function messageInbox(page: Page): Promise<void> {
+  console.log(`[INFO][messaging] messageInbox: start`);
   await page.goto('/messages');
   await page.waitForLoadState('domcontentloaded');
   const links = page.locator('a[href*="/messages/"]');
   const count = await links.count();
+  console.log(`[INFO][messaging] messageInbox: found ${count} messages`);
   if (count > 0) {
     await links.first().click();
     await page.waitForLoadState('domcontentloaded');
+    console.log(`[INFO][messaging] messageInbox: opened message`);
   }
 }
 
 export async function messageSend(page: Page): Promise<void> {
+  console.log(`[INFO][messaging] messageSend: start`);
   await page.goto('/messages/create');
   await page.waitForLoadState('domcontentloaded');
   const recipientSel = page.locator('select[name="recipient_id"]');
@@ -34,4 +36,5 @@ export async function messageSend(page: Page): Promise<void> {
   }
   await page.click('button[type="submit"]');
   await page.waitForLoadState('domcontentloaded');
+  console.log(`[INFO][messaging] messageSend: submitted`);
 }
