@@ -37,6 +37,11 @@ exit(1);
 ' && echo "DB ready" || echo "DB wait timed out, continuing"
 
 php artisan migrate --force --seed || echo "migrate/seed failed (continuing)"
+
+# public/storage シンボリックリンク。アバター表示等が Storage::url() 経由で
+# /storage/... を参照するため必要（なければ artisan storage:link を忘れた状態になる）。
+[ -L /var/www/html/public/storage ] || php artisan storage:link || echo "storage:link failed (continuing)"
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
