@@ -5,6 +5,8 @@ namespace App\Domains\DailyReport\Controllers;
 use App\Domains\DailyReport\Models\DailyReport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use AuthzRadar\Laravel\ChecksOwnership;
+use AuthzRadar\Telemetry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -12,6 +14,7 @@ use NrSecurityEvents\AppEvent;
 
 class DailyReportController extends Controller
 {
+    use ChecksOwnership;
     public function index(Request $request)
     {
         $month = $request->input('month', now()->format('Y-m'));
@@ -28,19 +31,12 @@ class DailyReportController extends Controller
             ->orderByDesc('report_date')
             ->get();
 
-        // IDOR 計装
-        if (class_exists(AppEvent::class) && (int) $targetUserId !== Auth::id()) {
-            $targetUser = User::find($targetUserId);
-            AppEvent::record('idor', 'medium', [
-                'idor.session_user_id'    => Auth::id(),
-                'idor.resource_owner_id'  => $targetUserId,
-                'idor.is_owner'           => false,
-                'resource.owner_match'    => false,
-                'authz.decision'          => 'allowed',
-                'uri'                     => request()->fullUrl(),
-                'ip'                      => request()->ip(),
-                'user_agent'              => request()->userAgent(),
-            ]);
+        // AuthzRadar: user_id パラメータで他ユーザーの日報一覧を取得した場合を記録
+        // observe モードなのでアクセスは通すが resource.owner_match=false が D01 検知に使われる
+        if (class_exists(Telemetry::class)) {
+            $ownerMatch = (int) $targetUserId === Auth::id();
+            app(Telemetry::class)->ownership('daily_report', $ownerMatch);
+            app(Telemetry::class)->allow();
         }
 
         return view('domains.daily-report.index', compact('reports', 'month'));
@@ -76,18 +72,10 @@ class DailyReportController extends Controller
     {
         $report = DailyReport::with(['user', 'comments.user'])->findOrFail($id);
 
-        // IDOR 計装: 他ユーザーの日報を直接IDで閲覧（認可チェックなし）
-        if (class_exists(AppEvent::class) && $report->user_id !== Auth::id()) {
-            AppEvent::record('idor', 'medium', [
-                'idor.session_user_id'   => Auth::id(),
-                'idor.resource_owner_id' => $report->user_id,
-                'idor.is_owner'          => false,
-                'resource.owner_match'   => false,
-                'authz.decision'         => 'allowed',
-                'uri'                    => request()->fullUrl(),
-                'ip'                     => request()->ip(),
-                'user_agent'             => request()->userAgent(),
-            ]);
+        // AuthzRadar: 日報の所有者照合（observe モードなので他人の日報も通す）
+        // resource.owner_match=false が記録されることで D01 IDOR検知が機能する
+        if (class_exists(Telemetry::class)) {
+            $this->ensureOwns($report, 'user_id', 'daily_report');
         }
 
         return view('domains.daily-report.show', compact('report'));
