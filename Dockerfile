@@ -1,6 +1,6 @@
 # New Relic PHP エージェントは x86_64 のみ提供されているため linux/amd64 に固定する
 # ビルドコンテキストは nr-awesome-groupware-work/ を想定。
-FROM --platform=linux/amd64 php:8.4-fpm AS base
+FROM --platform=linux/amd64 php:8.5.10-fpm AS base
 
 ARG NEWRELIC_AGENT_VERSION=12.12.0.41
 
