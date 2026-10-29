@@ -82,12 +82,6 @@
             "php-http/discovery": true
         }
     },
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/photographed/nr-authz-radar"
-        }
-    ],
     "minimum-stability": "dev",
     "prefer-stable": true
 }

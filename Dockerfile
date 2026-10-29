@@ -62,7 +62,7 @@ RUN composer config repositories.nr-transaction-attrs \
 ENV NR_EXTENSION_PROVIDERS="NrTransactionAttrs\\NrTransactionAttrsServiceProvider"
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-# ---- app-ext-lv2: ext-lv2 (カスタムイベント + lv1 + AuthzRadar) ----
+# ---- app-ext-lv2: ext-lv2 (カスタムイベント + lv1) ----
 FROM base AS app-ext-lv2
 RUN composer config repositories.nr-transaction-attrs \
         '{"type":"path","url":"./nr-ext-packages/nr-transaction-attrs","options":{"symlink":false}}' \
@@ -71,7 +71,6 @@ RUN composer config repositories.nr-transaction-attrs \
     && composer require \
         newrelickk-learn/nr-transaction-attrs:@dev \
         newrelickk-learn/nr-security-events:@dev \
-        photographed/nr-authz-radar:dev-main \
         --no-interaction --no-scripts --optimize-autoloader
 ENV NR_EXTENSION_PROVIDERS="NrTransactionAttrs\\NrTransactionAttrsServiceProvider,NrSecurityEvents\\NrSecurityEventsServiceProvider"
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -8,15 +8,12 @@ use App\Domains\Communication\Messaging\Requests\ReplyRequest;
 use App\Domains\NotificationSystem\Services\NotificationService;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use AuthzRadar\Laravel\ChecksOwnership;
-use AuthzRadar\Telemetry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class MessageController extends Controller
 {
-    use ChecksOwnership;
     public function __construct(private NotificationService $notificationService)
     {
     }
@@ -84,13 +81,6 @@ class MessageController extends Controller
         // アクセス権チェック
         if ($message->sender_id !== $userId && $message->recipient_id !== $userId) {
             abort(403);
-        }
-
-        // AuthzRadar: 送信者または受信者が自分かを owner_match として記録
-        if (class_exists(Telemetry::class)) {
-            $ownerMatch = $message->sender_id === $userId || $message->recipient_id === $userId;
-            app(Telemetry::class)->ownership('message', $ownerMatch);
-            $ownerMatch ? app(Telemetry::class)->allow() : app(Telemetry::class)->deny('owner_mismatch');
         }
 
         // 削除済みチェック
