@@ -1,59 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NR Awesome Groupware
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+New Relic による可観測性学習を目的としたグループウェアアプリケーションです。  
+Laravel 12 で構築した多機能な業務システムに New Relic PHP エージェントを組み込み、  
+APM・ログ・カスタムイベント・アラートの挙動を実際のトラフィックで体験できます。
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 機能一覧
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| ドメイン | 概要 |
+|---------|------|
+| **OrganizationUser** | 組織・部署のCRUD、ユーザープロフィール・アバター管理 |
+| **Authentication** | メール/パスワード認証（Laravel Breeze）、パスワードリセット、管理者フラグ |
+| **NotificationSystem** | アプリ内通知、未読バッジ（5秒ポーリング）、既読管理 |
+| **CalendarManagement** | 予定の作成・月ビュー、参加者招待、参加ステータス管理 |
+| **Messaging** | 内部メール（受信・送信・返信）、未読管理 |
+| **Chat** | グループチャット、ファイル添付、既読人数表示（5秒ポーリング） |
+| **FileManagement** | フォルダ管理、ファイルアップロード・ダウンロード・バージョン管理 |
+| **BulletinBoard** | カテゴリ付き掲示板、コメント投稿 |
+| **FileSharing** | 共有リンク生成（公開/限定）、有効期限・パスワード保護 |
+| **TaskManagement** | かんばんボード（個人/チーム）、タスクのカラム移動・担当者・期限・優先度・コメント |
+| **Workflow** | 申請テンプレート、フォームフィールド定義、1段階承認フロー |
+| **ContactManagement** | 連絡先CRUD、グループ管理、CSVインポート |
+| **DailyReport** | 日報の作成・一覧・月ビュー、上長コメント |
+| **WebDatabase** | カスタムテーブル定義（text/number/date/select/boolean）、レコード管理、CSVインポート |
+| **Search** | 掲示板・タスク・日報・連絡先の横断キーワード検索、ドメイン別絞り込み |
+| **VisualCollaboration** | 付箋ボード（固定グリッド）、ノード間エッジ、テンプレート（KPT/ブレスト/ブランク） |
+| **FacilityManagement** | 施設マスタ管理、予約・重複チェック・月ビュー |
+| **SystemAdministration** | 管理者画面（/admin）、ユーザー招待/停止、デモデータ生成 |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 技術スタック
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **PHP 8.5 + Laravel 12**
+- **Laravel Breeze**（Blade + Tailwind CSS）
+- **SQLite**（開発環境）/ **MySQL**（Docker環境）
+- **New Relic PHP エージェント**（APM・ログ・カスタム属性・カスタムイベント）
+- **ポーリング方式**（WebSocket不使用、5秒間隔）
+- **Playwright**（シナリオテスト）
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## ディレクトリ構成
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```
+app/
+  Domains/              ← ドメイン駆動設計（各ドメインにControllers/Models/Services）
+  Http/
+    Middleware/         ← New Relic計装ミドルウェア
+resources/views/
+  layouts/              ← グローバルナビ付きベースレイアウト
+  domains/              ← ドメイン別Bladeビュー
+routes/
+  web.php               ← 全ルート定義
+database/
+  migrations/           ← 全ドメインのマイグレーション
+scenario-tests/         ← Playwrightシナリオテスト
+docker/                 ← nginx・supervisord設定
+```
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## ローカル開発環境のセットアップ
 
-## Contributing
+```bash
+# 依存インストール
+composer install
+npm install
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 環境設定
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+# SQLite用データベース作成
+touch database/database.sqlite
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# マイグレーション＆シード
+php artisan migrate --seed
 
-## Security Vulnerabilities
+# フロントエンドビルド
+npm run dev
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# 開発サーバー起動
+php artisan serve
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Docker環境での起動
+
+コンテキストルートは `nr-awesome-groupware-work/` を想定しています。  
+New Relic ライセンスキーなどの機密情報は `.env` で渡してください。
+
+```bash
+# nr-awesome-groupware-work/ 直下で実行
+docker compose up --build
+```
+
+---
+
+## New Relic 計装レベル
+
+このアプリは3段階の計装レベルで動作します（`nr-php-security-extension` パッケージで切り替え）。
+
+| レベル | 内容 |
+|-------|------|
+| **base** | New Relic PHPエージェントのみ（トランザクション名・例外ハンドリング） |
+| **lv1** | base + カスタムトランザクション属性（user.id, http.route 等） |
+| **lv2** | lv1 + セキュリティイベント検知（パターンマッチ・ビジネスロジック計装） |
+
+---
+
+## テスト
+
+```bash
+# PHPUnit（Unit/Feature）
+php artisan test
+
+# Playwrightシナリオテスト（scenario-tests/）
+cd scenario-tests
+npm install
+npx playwright test
+```
+
+---
+
+## 開発ルール
+
+- ドメインごとに `app/Domains/{DomainName}/` 以下にControllers・Models・Servicesを配置する
+- 全ルートは `routes/web.php` に集約する
+- 新しい機能は `docs/features-mvp.md` のMVPスコープを参照してから実装する
+- フルスタック実装の理想形は `docs/features-full.md` に記載
+- New Relic 計装コードはアプリロジックと混在させず、ミドルウェアまたは `nr-php-security-extension` パッケージに分離する
+- UIはBlade + Tailwind CSS（外部UIライブラリ不使用）
+- リアルタイム更新はポーリング方式（WebSocket不使用）
+- ファイルストレージは `storage disk local`（外部ストレージ不使用）
