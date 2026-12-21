@@ -1,0 +1,10 @@
+# Dockerfile 専用の .dockerignore（BuildKit）。ビルドコンテキストは親ディレクトリなので、
+# パスはコンテキストからの相対パスで書く。
+# 依存は Dockerfile の中で composer.lock / package-lock.json から入れる。手元で
+# composer install / npm install したものをイメージに持ち込まない。
+nr-awesome-groupware/.git
+nr-awesome-groupware/vendor
+nr-awesome-groupware/node_modules
+nr-awesome-groupware/scenario-tests/node_modules
+nr-awesome-groupware/public/build
+nr-awesome-groupware/public/hot
