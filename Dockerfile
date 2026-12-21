@@ -1,6 +1,9 @@
 # New Relic PHP エージェントは x86_64 のみ提供されているため linux/amd64 に固定する
 # ビルドコンテキストは nr-awesome-groupware-work/ を想定。
-FROM --platform=linux/amd64 php:8.5.10-fpm AS base
+# ベースイメージはダイジェストで固定する。同じタグが更新されても（--pull でも）同じイメージになり、
+# 下の apt-get の層のビルドキャッシュが使える（外部に出られない環境でのビルドのため）。
+# 更新するときは `docker buildx imagetools inspect php:<tag>` の Digest に差し替える。
+FROM --platform=linux/amd64 php:8.5.10-fpm@sha256:cb0c75f188ef0a029e9c7f20a473cefac67e1e9fe3d257ed130fec141e95e244 AS base
 
 ARG NEWRELIC_AGENT_VERSION=12.12.0.41
 
@@ -24,12 +27,20 @@ RUN set -eux; \
     /tmp/newrelic-php5-*/newrelic-install install; \
     rm -rf /tmp/newrelic-php5-*
 
+# 依存はコードより先に入れる: コードだけの変更では、この 2 つの層はビルドキャッシュから使われ、
+# パッケージをダウンロードし直さない（composer.lock / package-lock.json を変えたときだけ取得する）。
+COPY nr-awesome-groupware/composer.json nr-awesome-groupware/composer.lock /var/www/html/
+RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction
+COPY nr-awesome-groupware/package.json nr-awesome-groupware/package-lock.json /var/www/html/
+RUN npm ci
+
 # コンテキストルート(nr-awesome-groupware-work/)からアプリとパッケージを配置
+# (vendor/ と node_modules/ は Dockerfile.dockerignore で除外し、上で入れたものを使う)
 COPY nr-awesome-groupware/ /var/www/html/
 COPY nr-php-security-extension/packages/ /var/www/html/nr-ext-packages/
 
-RUN composer install --no-dev --optimize-autoloader \
-    && npm ci \
+# dump-autoload が post-autoload-dump（package:discover）も実行する
+RUN composer dump-autoload --no-dev --optimize \
     && npm run build \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && mkdir -p /var/log/nginx \
