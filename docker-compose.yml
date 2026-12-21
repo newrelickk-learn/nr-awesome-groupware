@@ -1,0 +1,53 @@
+# groupware 単体起動用 compose (New Relic 計装は base レベル、攻撃側・拡張パッケージは含まない)
+# 実行: nr-awesome-groupware/ 直下で `docker compose up --build`
+# 起動後: http://localhost:8080
+services:
+  db:
+    image: mysql:8.0
+    platform: linux/amd64
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-groupware}
+      MYSQL_USER: ${DB_USERNAME:-groupware}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-rootsecret}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      # Dockerfile が nr-php-security-extension/ も COPY するため親ディレクトリをコンテキストにする
+      context: ..
+      dockerfile: nr-awesome-groupware/Dockerfile
+      target: app-base
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_KEY: ${APP_KEY:-base64:5arKBSr8M+MLmZ/l+VjgajvxrRSX3JZlJIwquh4SZEQ=}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-groupware}
+      DB_USERNAME: ${DB_USERNAME:-groupware}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      # 空のままなら New Relic はデータ送信しない(ライセンスキー未設定)
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}
+      NEW_RELIC_APP_NAME: ${NEW_RELIC_APP_NAME:-nr-awesome-groupware}
+      NEW_RELIC_COLLECTOR_HOST: ${NEW_RELIC_COLLECTOR_HOST:-collector.newrelic.com}
+    volumes:
+      - app-storage:/var/www/html/storage/app
+
+volumes:
+  db-data:
+  app-storage:
