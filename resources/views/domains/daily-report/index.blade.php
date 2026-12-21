@@ -21,6 +21,15 @@
     {{-- 月フィルタ --}}
     <div class="bg-white shadow rounded-lg p-4">
         <form method="GET" action="{{ route('daily-reports.index') }}" class="flex items-center gap-3">
+            @if($members->isNotEmpty())
+                <label class="text-sm font-medium text-gray-700">メンバー:</label>
+                <select name="user_id" class="rounded-md border-gray-300 shadow-sm text-sm">
+                    <option value="{{ auth()->id() }}">自分</option>
+                    @foreach($members as $m)
+                        <option value="{{ $m->id }}" {{ $targetUserId === $m->id ? 'selected' : '' }}>{{ $m->name }}</option>
+                    @endforeach
+                </select>
+            @endif
             <label class="text-sm font-medium text-gray-700">月:</label>
             <input type="month" name="month" value="{{ $month }}"
                    class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">

@@ -44,6 +44,7 @@
             <div class="px-6 py-3 bg-gray-50 rounded-b-lg flex justify-end space-x-2">
                 <a href="{{ route('databases.show', $database->id) }}"
                    class="text-sm text-indigo-600 hover:underline">開く</a>
+                @if(auth()->id() === $database->user_id || auth()->user()->is_admin)
                 <a href="{{ route('databases.edit', $database->id) }}"
                    class="text-sm text-gray-600 hover:underline">編集</a>
                 <form method="POST" action="{{ route('databases.destroy', $database->id) }}"
@@ -52,6 +53,7 @@
                     @method('DELETE')
                     <button type="submit" class="text-sm text-red-600 hover:underline">削除</button>
                 </form>
+                @endif
             </div>
         </div>
         @endforeach

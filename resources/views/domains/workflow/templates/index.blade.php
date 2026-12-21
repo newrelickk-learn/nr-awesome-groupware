@@ -45,6 +45,7 @@
                                 <div class="flex items-center gap-3">
                                     <a href="{{ route('workflow.applications.create', $template->id) }}"
                                        class="text-indigo-600 hover:text-indigo-900">申請する</a>
+                                    @if(auth()->id() === $template->created_by || auth()->user()->is_admin)
                                     <a href="{{ route('workflow.templates.edit', $template->id) }}"
                                        class="text-gray-600 hover:text-gray-900">編集</a>
                                     <form method="POST" action="{{ route('workflow.templates.destroy', $template->id) }}"
@@ -53,6 +54,7 @@
                                         @method('DELETE')
                                         <button type="submit" class="text-red-500 hover:text-red-700">削除</button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

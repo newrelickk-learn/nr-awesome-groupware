@@ -13,10 +13,11 @@ use NrSecurityEvents\AppEvent;
 
 class UserController extends Controller
 {
-    // 社内ディレクトリとして公開（認証不要）
+    // 社内名簿（ログイン済みなら誰でも閲覧可）。無効アカウントは名簿に載せない。
+    // 注意: show / edit / update / uploadAvatar には所有者・権限チェックがない（教材用の意図的な脆弱性）
     public function index(): View
     {
-        $users = User::with('organization')->orderBy('name')->get();
+        $users = User::with('organization')->where('is_active', true)->orderBy('name')->get();
         return view('domains.organization-user.users.index', compact('users'));
     }
 

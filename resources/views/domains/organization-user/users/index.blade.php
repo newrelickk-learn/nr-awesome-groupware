@@ -14,8 +14,8 @@
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">名前</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">メール</th>
                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">所属組織</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">電話</th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ステータス</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">役職</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">内線</th>
                 <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
             </tr>
         </thead>
@@ -37,24 +37,17 @@
                             <a href="{{ route('users.show', $user) }}" class="text-indigo-600 hover:text-indigo-800 font-medium text-sm">
                                 {{ $user->name }}
                             </a>
-                            @if($user->is_admin)
-                                <span class="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">管理者</span>
-                            @endif
                         </div>
                     </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $user->email }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $user->organization?->name ?? '-' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $user->phone ?? '-' }}</td>
-                <td class="px-6 py-4 whitespace-nowrap">
-                    @if($user->is_active)
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">有効</span>
-                    @else
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">無効</span>
-                    @endif
-                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $user->job_title ?? '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $user->extension ?? '-' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
-                    <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-800">編集</a>
+                    @if(Auth::id() === $user->id)
+                        <a href="{{ route('users.edit', $user) }}" class="text-indigo-600 hover:text-indigo-800">編集</a>
+                    @endif
                 </td>
             </tr>
             @empty

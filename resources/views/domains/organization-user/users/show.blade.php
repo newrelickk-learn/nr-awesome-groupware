@@ -33,12 +33,20 @@
                     <dt class="text-xs font-medium text-gray-500 uppercase">メール</dt>
                     <dd class="mt-1 text-sm text-gray-800">{{ $user->email }}</dd>
                 </div>
-                @if($user->phone)
+                @foreach([
+                    '社員番号' => $user->employee_number,
+                    '役職' => $user->job_title,
+                    '内線' => $user->extension,
+                    '入社日' => $user->hired_at?->format('Y-m-d'),
+                    '電話' => $user->phone,
+                ] as $label => $value)
+                @if($value)
                 <div>
-                    <dt class="text-xs font-medium text-gray-500 uppercase">電話</dt>
-                    <dd class="mt-1 text-sm text-gray-800">{{ $user->phone }}</dd>
+                    <dt class="text-xs font-medium text-gray-500 uppercase">{{ $label }}</dt>
+                    <dd class="mt-1 text-sm text-gray-800">{{ $value }}</dd>
                 </div>
                 @endif
+                @endforeach
                 @if($user->organization)
                 <div>
                     <dt class="text-xs font-medium text-gray-500 uppercase">所属組織</dt>
@@ -69,7 +77,28 @@
     </div>
 
     <!-- Organizations -->
-    <div class="lg:col-span-2">
+    <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-base font-semibold text-gray-700">個人情報</h3>
+            </div>
+            <dl class="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @foreach([
+                    '携帯電話' => $user->mobile_phone,
+                    '生年月日' => $user->birth_date?->format('Y-m-d'),
+                    '住所' => $user->address,
+                    '緊急連絡先 氏名' => $user->emergency_contact_name,
+                    '緊急連絡先 続柄' => $user->emergency_contact_relation,
+                    '緊急連絡先 電話' => $user->emergency_contact_phone,
+                ] as $label => $value)
+                <div>
+                    <dt class="text-xs font-medium text-gray-500 uppercase">{{ $label }}</dt>
+                    <dd class="mt-1 text-sm text-gray-800">{{ $value ?: '-' }}</dd>
+                </div>
+                @endforeach
+            </dl>
+        </div>
+
         <div class="bg-white shadow rounded-lg">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-base font-semibold text-gray-700">所属グループ ({{ $user->organizations->count() }})</h3>

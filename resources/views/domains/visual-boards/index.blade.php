@@ -62,12 +62,14 @@
             <div class="px-6 py-3 bg-gray-50 rounded-b-lg flex justify-end space-x-2">
                 <a href="{{ route('visual-boards.show', $board->id) }}"
                    class="text-sm text-indigo-600 hover:underline">開く</a>
+                @if(auth()->id() === $board->user_id || auth()->user()->is_admin)
                 <form method="POST" action="{{ route('visual-boards.destroy', $board->id) }}"
                       onsubmit="return confirm('このボードを削除しますか？')">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="text-sm text-red-600 hover:underline">削除</button>
                 </form>
+                @endif
             </div>
         </div>
         @endforeach

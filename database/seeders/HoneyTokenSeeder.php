@@ -12,15 +12,23 @@ class HoneyTokenSeeder extends Seeder
     public function run(): void
     {
         // ハニートークン: backup_admin（列挙・ブルートフォース検知用）
-        // どの画面からもリンクされない。アクセスがあれば高確度シグナル。
+        // 無効アカウントなのでユーザー一覧には出ず、他の画面からもリンクされない。
+        // /users/{id} の連番総当たりでのみ到達できるため、アクセスがあれば高確度シグナル。
         User::firstOrCreate(
             ['email' => 'backup_admin@example.com'],
             [
-                'name'            => 'Backup Admin',
+                'name'            => 'システム管理(予備)',
                 'password'        => Hash::make('B@ckup#2024!'),
                 'is_admin'        => false,
                 'is_active'       => false,
                 'organization_id' => null,
+                'job_title'       => 'システム運用',
+                'employee_number' => '0001',
+                'extension'       => '2000',
+                'hired_at'        => '2012-04-01',
+                'mobile_phone'    => '090-0000-0001',
+                'address'         => '東京都千代田区丸の内1-1-1',
+                'birth_date'      => '1980-01-01',
             ]
         );
 

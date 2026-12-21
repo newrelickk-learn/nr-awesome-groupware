@@ -15,10 +15,12 @@
                class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700">
                 + レコード追加
             </a>
+            @if(auth()->id() === $database->user_id || auth()->user()->is_admin)
             <a href="{{ route('databases.edit', $database->id) }}"
                class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50">
                 設定
             </a>
+            @endif
         </div>
     </div>
 
@@ -75,6 +77,7 @@
                                 </td>
                                 @endforeach
                                 <td class="px-4 py-3 text-sm">
+                                    @if(auth()->id() === $record->created_by || auth()->id() === $database->user_id || auth()->user()->is_admin)
                                     <div class="flex space-x-2">
                                         <a href="{{ route('databases.records.edit', [$database->id, $record->id]) }}"
                                            class="text-indigo-600 hover:underline">編集</a>
@@ -85,6 +88,7 @@
                                             @method('DELETE')
                                             <button type="submit" class="text-red-600 hover:underline">削除</button>
                                         </form>
+                                    @endif
                                     </div>
                                 </td>
                             </tr>
@@ -109,6 +113,7 @@
                         @foreach($database->fields as $field)
                         <li class="flex items-center justify-between text-sm">
                             <span class="text-gray-700">{{ $field->label }} <span class="text-gray-400">({{ $field->type }})</span></span>
+                            @if(auth()->id() === $database->user_id || auth()->user()->is_admin)
                             <form method="POST"
                                   action="{{ route('databases.fields.destroy', [$database->id, $field->id]) }}"
                                   onsubmit="return confirm('フィールドを削除しますか？')">
@@ -116,6 +121,7 @@
                                 @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:text-red-700 text-xs">削除</button>
                             </form>
+                            @endif
                         </li>
                         @endforeach
                     </ul>

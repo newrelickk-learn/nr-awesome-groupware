@@ -28,7 +28,11 @@ class DailyReportController extends Controller
             ->orderByDesc('report_date')
             ->get();
 
-        if ((int) $targetUserId !== Auth::id()) {
+        // 上長が部下の日報を見るのは正規の機能。それ以外が他人の日報を開いた場合のみ idor とする。
+        // （サーバー側では遮断しない: 教材用の意図的な脆弱性）
+        $me = Auth::user();
+        $target = (int) $targetUserId !== Auth::id() ? \App\Models\User::find($targetUserId) : null;
+        if ((int) $targetUserId !== Auth::id() && !($target && $me->isLeaderOf($target))) {
             AppEvent::record('idor', 'medium', [
                 'uri'            => request()->path(),
                 'target_user_id' => (int) $targetUserId,
@@ -36,7 +40,12 @@ class DailyReportController extends Controller
             ]);
         }
 
-        return view('domains.daily-report.index', compact('reports', 'month'));
+        // 上長向け: 部下の切り替え候補
+        $ledOrgIds = $me->ledOrganizationIds();
+        $members = \App\Models\User::whereIn('organization_id', $ledOrgIds)->where('id', '!=', $me->id)->orderBy('name')->get();
+        $targetUserId = (int) $targetUserId;
+
+        return view('domains.daily-report.index', compact('reports', 'month', 'members', 'targetUserId'));
     }
 
     public function create()
@@ -69,7 +78,7 @@ class DailyReportController extends Controller
     {
         $report = DailyReport::with(['user', 'comments.user'])->findOrFail($id);
 
-        if ($report->user_id !== Auth::id()) {
+        if ($report->user_id !== Auth::id() && !Auth::user()->isLeaderOf($report->user)) {
             AppEvent::record('idor', 'medium', [
                 'uri'            => request()->path(),
                 'target_user_id' => $report->user_id,

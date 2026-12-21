@@ -78,6 +78,7 @@
             <div class="px-6 py-4 text-sm text-gray-400 text-center">まだコメントはありません。</div>
         @endforelse
 
+        @if(auth()->user()->isLeaderOf($report->user))
         {{-- コメント投稿フォーム --}}
         <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
             <form method="POST" action="{{ route('daily-reports.comments.store', $report->id) }}" class="space-y-3">
@@ -93,6 +94,7 @@
                 </div>
             </form>
         </div>
+        @endif
     </div>
 </div>
 @endsection

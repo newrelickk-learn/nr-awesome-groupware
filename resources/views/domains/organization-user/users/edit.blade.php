@@ -65,6 +65,42 @@
             </div>
 
             <div class="mb-4">
+                <label for="mobile_phone" class="block text-sm font-medium text-gray-700 mb-1">携帯電話</label>
+                <input type="text" id="mobile_phone" name="mobile_phone" value="{{ old('mobile_phone', $user->mobile_phone) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label for="birth_date" class="block text-sm font-medium text-gray-700 mb-1">生年月日</label>
+                <input type="date" id="birth_date" name="birth_date" value="{{ old('birth_date', $user->birth_date?->format('Y-m-d')) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label for="address" class="block text-sm font-medium text-gray-700 mb-1">住所</label>
+                <input type="text" id="address" name="address" value="{{ old('address', $user->address) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label for="emergency_contact_name" class="block text-sm font-medium text-gray-700 mb-1">緊急連絡先 氏名</label>
+                <input type="text" id="emergency_contact_name" name="emergency_contact_name" value="{{ old('emergency_contact_name', $user->emergency_contact_name) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label for="emergency_contact_relation" class="block text-sm font-medium text-gray-700 mb-1">緊急連絡先 続柄</label>
+                <input type="text" id="emergency_contact_relation" name="emergency_contact_relation" value="{{ old('emergency_contact_relation', $user->emergency_contact_relation) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
+                <label for="emergency_contact_phone" class="block text-sm font-medium text-gray-700 mb-1">緊急連絡先 電話</label>
+                <input type="text" id="emergency_contact_phone" name="emergency_contact_phone" value="{{ old('emergency_contact_phone', $user->emergency_contact_phone) }}"
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            </div>
+
+            <div class="mb-4">
                 <label for="organization_id" class="block text-sm font-medium text-gray-700 mb-1">所属組織</label>
                 <select id="organization_id" name="organization_id"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">

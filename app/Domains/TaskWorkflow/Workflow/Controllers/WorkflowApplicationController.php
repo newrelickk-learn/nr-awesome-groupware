@@ -45,14 +45,16 @@ class WorkflowApplicationController extends Controller
             'template_id' => 'required|exists:workflow_templates,id',
             'approver_id' => 'required|exists:users,id',
             'action'      => 'required|in:draft,submit',
-            'form_data'   => 'nullable|array',
         ]);
 
         $status      = $validated['action'] === 'submit' ? 'pending' : 'draft';
         $submittedAt = $status === 'pending' ? now() : null;
 
-        // form_data を PHP serialize で保存（JSONより型情報を保持できるため）
-        $serializedFormData = serialize($validated['form_data'] ?? []);
+        // form_data は通常フォームの動的フィールドが配列で送られてくるが、
+        // 旧クライアント・テンプレートのエクスポート/インポート機能との互換のため、
+        // 既に PHP serialize 済みの文字列が送られてきた場合はそのまま保存する。
+        $rawFormData = $request->input('form_data', []);
+        $serializedFormData = is_array($rawFormData) ? serialize($rawFormData) : (string) $rawFormData;
 
         $application = WorkflowApplication::create([
             'template_id'  => $validated['template_id'],

@@ -11,6 +11,7 @@
             </div>
         </div>
         <div class="flex space-x-2">
+            @if(auth()->id() === $board->user_id || auth()->user()->is_admin)
             <form method="POST" action="{{ route('visual-boards.destroy', $board->id) }}"
                   onsubmit="return confirm('このボードを削除しますか？')">
                 @csrf
@@ -20,6 +21,7 @@
                     削除
                 </button>
             </form>
+            @endif
         </div>
     </div>
 

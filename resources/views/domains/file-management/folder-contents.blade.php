@@ -110,11 +110,13 @@
                                     <input type="file" name="file" class="hidden" onchange="this.form.submit()">
                                 </label>
                             </form>
+                            @if(auth()->id() === $file->user_id || auth()->user()->is_admin)
                             <form method="POST" action="{{ route('files.destroy', $file->id) }}" class="inline" onsubmit="return confirm('削除しますか？')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">削除</button>
                             </form>
+                            @endif
                         </div>
                     </td>
                 </tr>
