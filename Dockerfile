@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         default-mysql-client libpng-dev \
         nginx supervisor \
         nodejs npm \
-    && docker-php-ext-install pdo pdo_mysql \
+    && CC=gcc docker-php-ext-install pdo pdo_mysql \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # composer は getcomposer.org への curl (証明書エラーになる環境がある) を避け、公式イメージから取得する
