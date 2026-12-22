@@ -30,9 +30,9 @@ class AuditUserAccessMiddleware
         $referer = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
         $viaUi   = $referer !== null && $referer === $request->getHost();
 
-        if ($user && $user->email === 'backup_admin@example.com') {
+        if ($user && $user->email === 'admin@example.com') {
             AppEvent::record('honeytoken_triggered', 'high', [
-                'token'      => 'user_backup_admin',
+                'token'      => 'user_admin_default_creds',
                 'uri'        => $request->fullUrl(),
                 'ip'         => $request->ip(),
                 'user_agent' => $request->userAgent(),

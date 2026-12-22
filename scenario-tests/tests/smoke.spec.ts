@@ -8,7 +8,7 @@ test('ログインできる', async ({ page }) => {
   console.log('current URL:', page.url());
   console.log('title:', await page.title());
 
-  await page.fill('input[name="email"]', 'user1@example.com');
+  await page.fill('input[name="email"]', 'hanako.tanaka@email.demo.nrkk.technology');
   await page.fill('input[name="password"]', 'password');
   await page.click('button[type="submit"]');
 

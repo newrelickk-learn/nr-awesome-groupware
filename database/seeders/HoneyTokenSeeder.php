@@ -11,14 +11,14 @@ class HoneyTokenSeeder extends Seeder
 {
     public function run(): void
     {
-        // ハニートークン: backup_admin（列挙・ブルートフォース検知用）
+        // ハニートークン: admin（デフォルト認証情報未変更検知用）
         // 無効アカウントなのでユーザー一覧には出ず、他の画面からもリンクされない。
-        // /users/{id} の連番総当たりでのみ到達できるため、アクセスがあれば高確度シグナル。
+        // /users/{id} の連番総当たりや admin@example.com:admin でのブルートフォースで到達できるため、アクセスがあれば高確度シグナル。
         User::firstOrCreate(
-            ['email' => 'backup_admin@example.com'],
+            ['email' => 'admin@example.com'],
             [
-                'name'            => 'システム管理(予備)',
-                'password'        => Hash::make('B@ckup#2024!'),
+                'name'            => 'システム管理者',
+                'password'        => Hash::make('admin'),
                 'is_admin'        => false,
                 'is_active'       => false,
                 'organization_id' => null,
@@ -34,7 +34,7 @@ class HoneyTokenSeeder extends Seeder
 
         // ハニートークン: ダミー日報（IDOR連番総当たり検知用）
         // 実際のユーザーIDとずれた番号に配置し、連番スキャンで到達したら検知。
-        $backupAdmin = User::where('email', 'backup_admin@example.com')->first();
+        $backupAdmin = User::where('email', 'admin@example.com')->first();
         if ($backupAdmin) {
             $exists = DB::table('daily_reports')
                 ->where('user_id', $backupAdmin->id)
