@@ -15,8 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx supervisor \
         nodejs npm \
     && docker-php-ext-install pdo pdo_mysql \
-    && curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# composer は getcomposer.org への curl (証明書エラーになる環境がある) を避け、公式イメージから取得する
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # --- New Relic PHP エージェント ---
 RUN set -eux; \

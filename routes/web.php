@@ -29,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('organizations', \App\Domains\OrganizationUser\Controllers\OrganizationController::class);
     Route::get('/users', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'show'])->middleware('audit.user')->name('users.show');
+    Route::get('/users/{user}/profile', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'profile'])->name('users.profile');
     Route::get('/users/{user}/edit', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/avatar', [\App\Domains\OrganizationUser\Controllers\UserController::class, 'uploadAvatar'])->name('users.avatar');

@@ -173,7 +173,11 @@
                         <p class="text-xs text-indigo-300 truncate">{{ Auth::user()->email }}</p>
                     </div>
                 </div>
-                <div class="mt-3">
+                <div class="mt-3 space-y-1">
+                    <a href="{{ route('users.profile', Auth::user()) }}"
+                       class="block text-xs text-indigo-300 hover:text-white px-1 py-1">
+                        個人情報
+                    </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"

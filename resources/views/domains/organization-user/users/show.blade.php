@@ -66,10 +66,14 @@
             </dl>
 
             @if(Auth::id() === $user->id || Auth::user()->is_admin)
-            <div class="mt-6">
+            <div class="mt-6 space-y-2">
                 <a href="{{ route('users.edit', $user) }}"
                    class="block w-full text-center bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm font-medium">
                     プロフィールを編集
+                </a>
+                <a href="{{ route('users.profile', $user) }}"
+                   class="block w-full text-center bg-white border border-indigo-300 text-indigo-600 px-4 py-2 rounded-md hover:bg-indigo-50 text-sm font-medium">
+                    個人情報を確認
                 </a>
             </div>
             @endif
@@ -78,27 +82,6 @@
 
     <!-- Organizations -->
     <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white shadow rounded-lg">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-base font-semibold text-gray-700">個人情報</h3>
-            </div>
-            <dl class="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                @foreach([
-                    '携帯電話' => $user->mobile_phone,
-                    '生年月日' => $user->birth_date?->format('Y-m-d'),
-                    '住所' => $user->address,
-                    '緊急連絡先 氏名' => $user->emergency_contact_name,
-                    '緊急連絡先 続柄' => $user->emergency_contact_relation,
-                    '緊急連絡先 電話' => $user->emergency_contact_phone,
-                ] as $label => $value)
-                <div>
-                    <dt class="text-xs font-medium text-gray-500 uppercase">{{ $label }}</dt>
-                    <dd class="mt-1 text-sm text-gray-800">{{ $value ?: '-' }}</dd>
-                </div>
-                @endforeach
-            </dl>
-        </div>
-
         <div class="bg-white shadow rounded-lg">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-base font-semibold text-gray-700">所属グループ ({{ $user->organizations->count() }})</h3>

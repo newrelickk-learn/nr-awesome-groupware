@@ -4,7 +4,6 @@
 services:
   db:
     image: mysql:8.0
-    platform: linux/amd64
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-groupware}
       MYSQL_USER: ${DB_USERNAME:-groupware}
@@ -24,7 +23,6 @@ services:
       context: ..
       dockerfile: nr-awesome-groupware/Dockerfile
       target: app-base
-    platform: linux/amd64
     depends_on:
       db:
         condition: service_healthy
@@ -34,6 +32,7 @@ services:
       APP_ENV: ${APP_ENV:-local}
       APP_DEBUG: ${APP_DEBUG:-true}
       APP_URL: ${APP_URL:-http://localhost:8080}
+      ASSET_URL: ${ASSET_URL:-http://localhost:8080}
       APP_KEY: ${APP_KEY:-base64:5arKBSr8M+MLmZ/l+VjgajvxrRSX3JZlJIwquh4SZEQ=}
       DB_CONNECTION: mysql
       DB_HOST: db

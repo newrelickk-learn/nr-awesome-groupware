@@ -14,17 +14,26 @@ use NrSecurityEvents\AppEvent;
 class UserController extends Controller
 {
     // 社内名簿（ログイン済みなら誰でも閲覧可）。無効アカウントは名簿に載せない。
-    // 注意: show / edit / update / uploadAvatar には所有者・権限チェックがない（教材用の意図的な脆弱性）
+    // 注意: edit / update / uploadAvatar / profile には所有者・権限チェックがない（教材用の意図的な脆弱性）
     public function index(): View
     {
         $users = User::with('organization')->where('is_active', true)->orderBy('name')->get();
         return view('domains.organization-user.users.index', compact('users'));
     }
 
+    // 社内名簿の詳細（業務情報のみ。ログイン済みなら誰でも閲覧可）
     public function show(User $user): View
     {
         $user->load('organization', 'organizations');
         return view('domains.organization-user.users.show', compact('user'));
+    }
+
+    // 個人情報ページ（本人のみ閲覧を想定）
+    // 注意: 所有者チェックがないため他のユーザーが URL を直打ちしてアクセスできる（教材用の意図的な脆弱性）
+    public function profile(User $user): View
+    {
+        $user->load('organization');
+        return view('domains.organization-user.users.profile', compact('user'));
     }
 
     public function edit(User $user): View
