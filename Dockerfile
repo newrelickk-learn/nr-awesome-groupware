@@ -12,9 +12,10 @@ WORKDIR /var/www/html
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl zip unzip gettext-base \
         default-mysql-client libpng-dev \
-        nginx supervisor \
+        nginx python3 python3-pip \
         nodejs npm \
     && CC=gcc docker-php-ext-install pdo pdo_mysql \
+    && pip3 install --break-system-packages supervisor \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # composer は getcomposer.org への curl (証明書エラーになる環境がある) を避け、公式イメージから取得する
@@ -35,6 +36,9 @@ COPY nr-awesome-groupware/composer.json nr-awesome-groupware/composer.lock /var/
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction
 COPY nr-awesome-groupware/package.json nr-awesome-groupware/package-lock.json /var/www/html/
 RUN npm ci
+# Mac上でビルドした場合 esbuild の darwin バイナリが入りLinux内でクラッシュする。
+# Linux x86_64 用バイナリを強制インストールして上書きする。
+RUN node node_modules/esbuild/install.js
 
 # コンテキストルート(nr-awesome-groupware-work/)からアプリとパッケージを配置
 # (vendor/ と node_modules/ は Dockerfile.dockerignore で除外し、上で入れたものを使う)
