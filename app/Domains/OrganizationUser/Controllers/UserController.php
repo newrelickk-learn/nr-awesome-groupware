@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use NrSecurityEvents\AppEvent;
@@ -46,6 +47,13 @@ class UserController extends Controller
     {
         // プロフィール更新: フレキシブルな更新のため全フィールドを受け付ける
         $user->update($request->all());
+
+        Log::info('[user] profile_updated', [
+            'target_user_id' => $user->id,
+            'target_email'   => $user->email,
+            'operator_id'    => auth()->id(),
+            'ip'             => request()->ip(),
+        ]);
 
         // Mass Assignment 計装
         if (class_exists(AppEvent::class) && $request->has('is_admin')) {
