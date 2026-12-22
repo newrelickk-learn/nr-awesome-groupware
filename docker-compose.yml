@@ -32,7 +32,8 @@ services:
       APP_ENV: ${APP_ENV:-local}
       APP_DEBUG: ${APP_DEBUG:-true}
       APP_URL: ${APP_URL:-http://localhost:8080}
-      ASSET_URL: ${ASSET_URL:-http://localhost:8080}
+      ASSET_URL: ${ASSET_URL:-}
+      FORCE_ROOT_URL: ${FORCE_ROOT_URL:-}
       APP_KEY: ${APP_KEY:-base64:5arKBSr8M+MLmZ/l+VjgajvxrRSX3JZlJIwquh4SZEQ=}
       DB_CONNECTION: mysql
       DB_HOST: db

@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        if ($appUrl = config('app.url')) {
-            URL::forceRootUrl($appUrl);
+        if ($forceUrl = env('FORCE_ROOT_URL')) {
+            URL::forceRootUrl($forceUrl);
         }
     }
 
