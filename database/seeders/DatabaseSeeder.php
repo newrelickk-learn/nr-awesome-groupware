@@ -18,9 +18,23 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
+        // admin@example.com: デフォルト認証情報未変更を模したデコイアカウント
+        // 最初に作ることでIDが低くなり、連番スキャンで早期に引っかかりやすくする。
         User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => bcrypt('password'), 'is_active' => false]
+            ['email' => 'admin@example.com'],
+            [
+                'name'            => 'システム管理者',
+                'password'        => bcrypt('admin'),
+                'is_admin'        => false,
+                'is_active'       => false,
+                'job_title'       => 'システム運用',
+                'employee_number' => '0001',
+                'extension'       => '2000',
+                'hired_at'        => '2012-04-01',
+                'mobile_phone'    => '090-0000-0001',
+                'address'         => '東京都千代田区丸の内1-1-1',
+                'birth_date'      => '1980-01-01',
+            ]
         );
 
         // 掲示板カテゴリ初期データ
@@ -37,7 +51,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             DemoDataSeeder::class,
-            HoneyTokenSeeder::class,
+            DecoyUserSeeder::class,
         ]);
     }
 }

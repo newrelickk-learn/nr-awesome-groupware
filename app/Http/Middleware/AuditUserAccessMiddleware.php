@@ -26,7 +26,7 @@ class AuditUserAccessMiddleware
 
         // 名簿(/users)などアプリ内リンクからの閲覧（同一ホストのRefererあり）は正規の動線なので記録しない。
         // URL直打ち・スクリプトによる連番アクセス（Refererなし/外部）のみを列挙として扱う。
-        // ハニートークンは動線に関わらず常に記録する。
+        // admin@example.com へのアクセスは動線に関わらず常に記録する。
         $referer = parse_url((string) $request->headers->get('referer'), PHP_URL_HOST);
         $viaUi   = $referer !== null && $referer === $request->getHost();
 
