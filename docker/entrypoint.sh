@@ -9,6 +9,8 @@ export NEW_RELIC_LICENSE_KEY
 export NEW_RELIC_APP_NAME
 export NEW_RELIC_COLLECTOR_HOST
 
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
 # New Relic ini を環境変数から生成
 envsubst '${NEW_RELIC_LICENSE_KEY} ${NEW_RELIC_APP_NAME} ${NEW_RELIC_COLLECTOR_HOST}' \
     < /usr/local/etc/php/conf.d/zz-newrelic-env.ini.template \
@@ -35,8 +37,6 @@ for ($i = 0; $i < 30; $i++) {
 }
 exit(1);
 ' && echo "DB ready" || echo "DB wait timed out, continuing"
-
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 php artisan migrate --force --seed || echo "migrate/seed failed (continuing)"
 
