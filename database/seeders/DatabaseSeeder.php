@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
 
         User::firstOrCreate(
             ['email' => 'test@example.com'],
-            ['name' => 'Test User', 'password' => bcrypt('password'), 'is_active' => true]
+            ['name' => 'Test User', 'password' => bcrypt('password'), 'is_active' => false]
         );
 
         // 掲示板カテゴリ初期データ
