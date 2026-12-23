@@ -37,10 +37,9 @@ COPY nr-awesome-groupware/composer.json nr-awesome-groupware/composer.lock /var/
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction
 COPY nr-awesome-groupware/package.json nr-awesome-groupware/package-lock.json /var/www/html/
 RUN npm ci
-# esbuild のバイナリをlinux/amd64用に再インストール
-# (Rosettaエミュレーション下での並列処理バグを回避するためシングルスレッドで動かす)
-RUN node node_modules/esbuild/install.js || true
-ENV ESBUILD_WORKER_THREADS=0
+# Mac上でビルドした場合 esbuild の darwin バイナリが入りLinux内でクラッシュする。
+# Linux x86_64 用バイナリを強制インストールして上書きする。
+RUN node node_modules/esbuild/install.js
 
 # コンテキストルート(nr-awesome-groupware-work/)からアプリとパッケージを配置
 # (vendor/ と node_modules/ は Dockerfile.dockerignore で除外し、上で入れたものを使う)
