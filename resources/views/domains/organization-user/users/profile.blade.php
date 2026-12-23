@@ -22,6 +22,8 @@
 
         <dl class="px-6 py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach([
+                'メールアドレス' => $user->email,
+                '社員番号' => $user->employee_number,
                 '携帯電話' => $user->mobile_phone,
                 '生年月日' => $user->birth_date?->format('Y-m-d'),
                 '住所' => $user->address,
