@@ -36,6 +36,8 @@ for ($i = 0; $i < 30; $i++) {
 exit(1);
 ' && echo "DB ready" || echo "DB wait timed out, continuing"
 
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
 php artisan migrate --force --seed || echo "migrate/seed failed (continuing)"
 
 # public/storage シンボリックリンク。アバター表示等が Storage::url() 経由で
