@@ -6,6 +6,9 @@
 FROM --platform=linux/amd64 php:8.5.10-fpm@sha256:cb0c75f188ef0a029e9c7f20a473cefac67e1e9fe3d257ed130fec141e95e244 AS base
 
 ARG NEWRELIC_AGENT_VERSION=12.12.0.41
+# Mac(arm64)でlinux/amd64イメージをビルドする際のesbuildクラッシュ回避用
+# make build-mac から --build-arg ESBUILD_WORKER_THREADS=0 として渡す
+ARG ESBUILD_WORKER_THREADS=
 
 WORKDIR /var/www/html
 
@@ -48,7 +51,7 @@ COPY nr-php-security-extension/packages/ /var/www/html/nr-ext-packages/
 
 # dump-autoload が post-autoload-dump（package:discover）も実行する
 RUN composer dump-autoload --no-dev --optimize \
-    && npm run build \
+    && ESBUILD_WORKER_THREADS=${ESBUILD_WORKER_THREADS} npm run build \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && mkdir -p /var/log/nginx \
     && touch /var/log/nginx/access.log /var/log/nginx/error.log

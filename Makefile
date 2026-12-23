@@ -4,7 +4,7 @@ up:
 # Mac(arm64)上でlinux/amd64イメージをビルドする場合はこちらを使う。
 # esbuildがRosettaエミュレーション下でクラッシュするためシングルスレッドで実行する。
 build-mac:
-	ESBUILD_WORKER_THREADS=0 docker compose build
+	docker compose build --build-arg ESBUILD_WORKER_THREADS=0
 
 up-mac: build-mac up
 
