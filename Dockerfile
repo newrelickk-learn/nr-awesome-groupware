@@ -53,6 +53,9 @@ RUN composer dump-autoload --no-dev --optimize \
     && mkdir -p /var/log/nginx \
     && touch /var/log/nginx/access.log /var/log/nginx/error.log
 
+# VOLUME宣言をchownの後に置くことで、初回マウント時にwww-data所有のパーミッションが引き継がれる
+VOLUME ["/var/www/html/storage/app"]
+
 # php-fpm: 10並列リクエストに対応するためworker数を増やす
 RUN sed -i \
     -e 's/pm.max_children = 5/pm.max_children = 20/' \
