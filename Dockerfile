@@ -11,10 +11,11 @@ WORKDIR /var/www/html
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl zip unzip gettext-base \
+        clang make \
         default-mysql-client libpng-dev \
         nginx python3 python3-pip \
         nodejs npm \
-    && MAKEFLAGS="-j1" docker-php-ext-install pdo pdo_mysql \
+    && CC=clang MAKEFLAGS="-j1" docker-php-ext-install pdo pdo_mysql \
     && pip3 install --break-system-packages supervisor \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
