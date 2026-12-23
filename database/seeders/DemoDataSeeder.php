@@ -99,6 +99,46 @@ class DemoDataSeeder extends Seeder
                 'updated_at' => now(),
             ]);
         }
+
+        // 連絡先サンプル（ユーザーごとにランダム3〜10件）
+        $this->seedContacts();
+    }
+
+    private function seedContacts(): void
+    {
+        $firstNames = ['Taro', 'Hanako', 'Jiro', 'Yuki', 'Kenji', 'Akiko', 'Hiroshi', 'Yoko', 'Daisuke', 'Mika',
+                       'Takeshi', 'Naomi', 'Ryo', 'Emi', 'Shota', 'Ayaka', 'Kenta', 'Nana', 'Ryota', 'Saki'];
+        $lastNames  = ['Yamada', 'Suzuki', 'Tanaka', 'Sato', 'Ito', 'Watanabe', 'Nakamura', 'Kobayashi', 'Kato', 'Yoshida',
+                       'Yamamoto', 'Inoue', 'Kimura', 'Hayashi', 'Shimizu', 'Yamaguchi', 'Matsumoto', 'Ogawa', 'Nishimura', 'Abe'];
+        $companies  = ['株式会社サンプル', 'テスト商事', 'サンプル工業', 'デモ物産', 'フィクション技術',
+                       '架空コンサルティング', 'ダミー製作所', 'テスト建設', 'サンプル販売', 'デモサービス'];
+
+        $users = User::where('is_active', true)->where('is_admin', false)->get();
+        $idx = 0;
+        foreach ($users as $user) {
+            if (DB::table('contacts')->where('user_id', $user->id)->exists()) {
+                $idx++;
+                continue;
+            }
+            $count = 3 + ($idx % 8); // ユーザーごとに3〜10件
+            for ($i = 0; $i < $count; $i++) {
+                $first   = $firstNames[($idx + $i) % count($firstNames)];
+                $last    = $lastNames[($idx * 3 + $i) % count($lastNames)];
+                $company = $companies[($idx + $i * 2) % count($companies)];
+                $email   = strtolower($first) . '.' . strtolower($last) . ($idx + $i) . '@example.com';
+                DB::table('contacts')->insert([
+                    'user_id'    => $user->id,
+                    'first_name' => $first,
+                    'last_name'  => $last,
+                    'email'      => $email,
+                    'company'    => $company,
+                    'phone'      => '090-' . str_pad($idx * 100 + $i, 4, '0', STR_PAD_LEFT) . '-' . str_pad($idx + $i, 4, '0', STR_PAD_LEFT),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+            $idx++;
+        }
     }
 
     private function fillProfiles(): void
