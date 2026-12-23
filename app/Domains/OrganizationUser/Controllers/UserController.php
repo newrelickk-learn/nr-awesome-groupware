@@ -18,7 +18,7 @@ class UserController extends Controller
     // 注意: edit / update / uploadAvatar / profile には所有者・権限チェックがない（教材用の意図的な脆弱性）
     public function index(): View
     {
-        $users = User::with('organization')->where('is_active', true)->orderBy('name')->get();
+        $users = User::with('organization')->where('is_active', true)->where('is_admin', false)->orderBy('name')->get();
         return view('domains.organization-user.users.index', compact('users'));
     }
 
