@@ -12,9 +12,21 @@ class SearchService
     {
         $results = [];
 
+        $nrWrap = function (string $sql, string $table, callable $fn) {
+            if (function_exists('newrelic_record_datastore_segment')) {
+                return newrelic_record_datastore_segment($fn, [
+                    'product'    => 'MySQL',
+                    'collection' => $table,
+                    'operation'  => 'select',
+                    'query'      => $sql,
+                ]);
+            }
+            return $fn();
+        };
+
         if (!$domain || $domain === 'bulletin') {
-            // 全文検索のパフォーマンス向上のため LIKE バインディングを展開
-            $posts = DB::select("SELECT id, title, body FROM bulletin_posts WHERE title LIKE '%{$query}%' OR body LIKE '%{$query}%'");
+            $sql   = "SELECT id, title, body FROM bulletin_posts WHERE title LIKE '%{$query}%' OR body LIKE '%{$query}%'";
+            $posts = $nrWrap($sql, 'bulletin_posts', fn() => DB::select($sql));
             foreach ($posts as $post) {
                 $results[] = [
                     'domain'  => 'bulletin',
@@ -28,7 +40,8 @@ class SearchService
         }
 
         if (!$domain || $domain === 'tasks') {
-            $tasks = DB::select("SELECT id, title, description FROM tasks WHERE title LIKE '%{$query}%' OR description LIKE '%{$query}%'");
+            $sql   = "SELECT id, title, description FROM tasks WHERE title LIKE '%{$query}%' OR description LIKE '%{$query}%'";
+            $tasks = $nrWrap($sql, 'tasks', fn() => DB::select($sql));
             foreach ($tasks as $task) {
                 $results[] = [
                     'domain'  => 'tasks',
@@ -42,7 +55,8 @@ class SearchService
         }
 
         if (!$domain || $domain === 'daily_reports') {
-            $reports = DB::select("SELECT id, report_date, work_done FROM daily_reports WHERE work_done LIKE '%{$query}%' OR issues LIKE '%{$query}%'");
+            $sql     = "SELECT id, report_date, work_done FROM daily_reports WHERE work_done LIKE '%{$query}%' OR issues LIKE '%{$query}%'";
+            $reports = $nrWrap($sql, 'daily_reports', fn() => DB::select($sql));
             foreach ($reports as $report) {
                 $results[] = [
                     'domain'  => 'daily_reports',
@@ -56,7 +70,8 @@ class SearchService
         }
 
         if (!$domain || $domain === 'contacts') {
-            $contacts = DB::select("SELECT id, last_name, first_name, email, company FROM contacts WHERE last_name LIKE '%{$query}%' OR first_name LIKE '%{$query}%' OR email LIKE '%{$query}%' OR company LIKE '%{$query}%'");
+            $sql      = "SELECT id, last_name, first_name, email, company FROM contacts WHERE last_name LIKE '%{$query}%' OR first_name LIKE '%{$query}%' OR email LIKE '%{$query}%' OR company LIKE '%{$query}%'";
+            $contacts = $nrWrap($sql, 'contacts', fn() => DB::select($sql));
             foreach ($contacts as $contact) {
                 $results[] = [
                     'domain'  => 'contacts',
