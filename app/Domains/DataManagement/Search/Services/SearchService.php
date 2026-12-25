@@ -21,6 +21,11 @@ class SearchService
                     'query'      => $sql,
                 ]);
             }
+            // newrelic_record_datastore_segment が使えない場合はSpanパラメータで記録
+            if (function_exists('newrelic_add_custom_span_parameter')) {
+                newrelic_add_custom_span_parameter('db.statement', $sql);
+                newrelic_add_custom_span_parameter('db.collection', $table);
+            }
             return $fn();
         };
 
