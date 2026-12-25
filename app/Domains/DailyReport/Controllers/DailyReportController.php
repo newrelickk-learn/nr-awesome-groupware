@@ -28,12 +28,12 @@ class DailyReportController extends Controller
             ->orderByDesc('report_date')
             ->get();
 
-        // 上長が部下の日報を見るのは正規の機能。それ以外が他人の日報を開いた場合のみ idor とする。
+        // 上長が部下の日報を見るのは正規の機能。それ以外が他人の日報を開いた場合のみ bola とする。
         // （サーバー側では遮断しない: 教材用の意図的な脆弱性）
         $me = Auth::user();
         $target = (int) $targetUserId !== Auth::id() ? \App\Models\User::find($targetUserId) : null;
         if ((int) $targetUserId !== Auth::id() && !($target && $me->isLeaderOf($target))) {
-            AppEvent::record('idor', 'medium', [
+            AppEvent::record('bola', 'medium', [
                 'uri'            => request()->path(),
                 'target_user_id' => (int) $targetUserId,
                 'user_id'        => Auth::id(),
@@ -79,7 +79,7 @@ class DailyReportController extends Controller
         $report = DailyReport::with(['user', 'comments.user'])->findOrFail($id);
 
         if ($report->user_id !== Auth::id() && !Auth::user()->isLeaderOf($report->user)) {
-            AppEvent::record('idor', 'medium', [
+            AppEvent::record('bola', 'medium', [
                 'uri'            => request()->path(),
                 'target_user_id' => $report->user_id,
                 'user_id'        => Auth::id(),
