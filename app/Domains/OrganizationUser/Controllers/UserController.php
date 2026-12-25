@@ -39,6 +39,16 @@ class UserController extends Controller
     public function profile(User $user): View
     {
         $user->load('organization');
+
+        if (class_exists(AppEvent::class) && auth()->id() !== $user->id) {
+            AppEvent::record('bola', 'medium', [
+                'uri'            => request()->path(),
+                'target_user_id' => $user->id,
+                'target_email'   => $user->email,
+                'user_id'        => auth()->id(),
+            ]);
+        }
+
         return view('domains.organization-user.users.profile', compact('user'));
     }
 
