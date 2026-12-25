@@ -8,6 +8,10 @@ newrelic.custom_insights_events.max_samples_stored = 10000
 ; デーモンはentrypoint.shで事前に単独起動するため自動起動を抑制する
 newrelic.daemon.dont_launch = 3
 
+; SQLクエリをマスクせず生のまま記録（SQLiペイロードをSpanで可視化するため）
+newrelic.transaction_tracer.record_sql = raw
+newrelic.datastore_tracer.query_parameters.enabled = true
+
 ; Application Logging（ログ転送・コンテキスト付与）
 newrelic.application_logging.enabled = true
 newrelic.application_logging.forwarding.enabled = true
