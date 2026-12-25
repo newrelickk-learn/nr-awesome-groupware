@@ -12,14 +12,9 @@ class SearchService
     {
         $results = [];
 
-        $nrWrap = function (string $sql, string $table, callable $fn) {
-            // カスタムSpanを作成してdb.statementに生SQLを記録
-            // （DB::select()直叩きはNRエージェントが自動計装しないため手動で記録する）
-            if (function_exists('newrelic_add_custom_span_parameter')) {
-                newrelic_add_custom_span_parameter('db.statement', $sql);
-                newrelic_add_custom_span_parameter('db.collection', $table);
-                newrelic_add_custom_span_parameter('db.system', 'mysql');
-            }
+        $sqlLog   = [];
+        $nrWrap = function (string $sql, string $table, callable $fn) use (&$sqlLog) {
+            $sqlLog[] = $sql;
             return $fn();
         };
 
@@ -80,6 +75,13 @@ class SearchService
                     'excerpt' => "{$contact->company} {$contact->email}",
                     'url'     => route('contacts.show', $contact->id),
                 ];
+            }
+        }
+
+        // 実行したSQL一覧をTransactionカスタム属性に記録（SQLiペイロード検出用）
+        if (function_exists('newrelic_add_custom_parameter') && !empty($sqlLog)) {
+            foreach ($sqlLog as $i => $sql) {
+                newrelic_add_custom_parameter("db.search_query.{$i}", $sql);
             }
         }
 
