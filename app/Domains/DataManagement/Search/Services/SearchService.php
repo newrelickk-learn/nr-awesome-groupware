@@ -13,18 +13,12 @@ class SearchService
         $results = [];
 
         $nrWrap = function (string $sql, string $table, callable $fn) {
-            if (function_exists('newrelic_record_datastore_segment')) {
-                return newrelic_record_datastore_segment($fn, [
-                    'product'    => 'MySQL',
-                    'collection' => $table,
-                    'operation'  => 'select',
-                    'query'      => $sql,
-                ]);
-            }
-            // newrelic_record_datastore_segment が使えない場合はSpanパラメータで記録
+            // カスタムSpanを作成してdb.statementに生SQLを記録
+            // （DB::select()直叩きはNRエージェントが自動計装しないため手動で記録する）
             if (function_exists('newrelic_add_custom_span_parameter')) {
                 newrelic_add_custom_span_parameter('db.statement', $sql);
                 newrelic_add_custom_span_parameter('db.collection', $table);
+                newrelic_add_custom_span_parameter('db.system', 'mysql');
             }
             return $fn();
         };
