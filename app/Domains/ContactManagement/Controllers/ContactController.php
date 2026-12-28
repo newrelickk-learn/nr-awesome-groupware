@@ -7,6 +7,7 @@ use App\Domains\ContactManagement\Models\ContactGroup;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ContactController extends Controller
 {
@@ -20,9 +21,26 @@ class ContactController extends Controller
             $query->where('group_id', $request->group_id);
         }
 
-        $contacts = $query->get();
+        $contacts = $query->paginate(50);
 
         return view('domains.contacts.index', compact('contacts', 'groups'));
+    }
+
+    // 連絡先検索（キーワード検索）
+    public function search(Request $request)
+    {
+        $keyword = $request->input('q', '');
+        $groups  = ContactGroup::where('user_id', Auth::id())->orderBy('name')->get();
+
+        // NOTE: 生SQLで検索カラムを動的に切り替える実装
+        $column = $request->input('column', 'last_name');
+
+        $contacts = DB::select(
+            "SELECT * FROM contacts WHERE user_id = ? AND {$column} LIKE '%" . $keyword . "%' ORDER BY last_name LIMIT 200",
+            [Auth::id()]
+        );
+
+        return view('domains.contacts.search', compact('contacts', 'groups', 'keyword', 'column'));
     }
 
     public function create()

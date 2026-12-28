@@ -74,6 +74,20 @@ class LoginRequest extends FormRequest
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
+        Log::warning('[auth] login_throttled', [
+            'email'       => $this->input('email'),
+            'ip'          => $this->ip(),
+            'retry_after' => $seconds,
+        ]);
+
+        if (extension_loaded('newrelic')) {
+            newrelic_add_custom_parameter('error.expected', true);
+            newrelic_add_custom_parameter('auth.email', $this->input('email'));
+            newrelic_add_custom_parameter('auth.ip', $this->ip());
+            newrelic_add_custom_parameter('auth.retry_after_seconds', $seconds);
+            newrelic_notice_error('login_throttled: too many attempts', new \RuntimeException('login_throttled'));
+        }
+
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
                 'seconds' => $seconds,

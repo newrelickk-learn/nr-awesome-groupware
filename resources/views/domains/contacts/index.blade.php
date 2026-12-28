@@ -6,10 +6,16 @@
 <div class="space-y-4">
     <div class="flex items-center justify-between">
         <h2 class="text-2xl font-bold text-gray-800">アドレス帳</h2>
-        <a href="{{ route('contacts.create') }}"
-           class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm font-medium">
-            + 連絡先を追加
-        </a>
+        <div class="flex gap-2">
+            <a href="{{ route('contacts.search') }}"
+               class="bg-white border border-indigo-600 text-indigo-600 px-4 py-2 rounded-md hover:bg-indigo-50 text-sm font-medium">
+                検索
+            </a>
+            <a href="{{ route('contacts.create') }}"
+               class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm font-medium">
+                + 連絡先を追加
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -63,6 +69,9 @@
         </div>
     @else
         <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="px-4 py-2 bg-gray-50 border-b text-sm text-gray-600">
+                全 {{ $contacts->total() }} 件中 {{ $contacts->firstItem() }}〜{{ $contacts->lastItem() }} 件表示
+            </div>
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
@@ -107,6 +116,9 @@
                     @endforeach
                 </tbody>
             </table>
+            <div class="px-4 py-3 border-t">
+                {{ $contacts->links() }}
+            </div>
         </div>
     @endif
 </div>

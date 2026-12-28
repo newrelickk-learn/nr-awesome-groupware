@@ -107,35 +107,75 @@ class DemoDataSeeder extends Seeder
     private function seedContacts(): void
     {
         $firstNames = ['Taro', 'Hanako', 'Jiro', 'Yuki', 'Kenji', 'Akiko', 'Hiroshi', 'Yoko', 'Daisuke', 'Mika',
-                       'Takeshi', 'Naomi', 'Ryo', 'Emi', 'Shota', 'Ayaka', 'Kenta', 'Nana', 'Ryota', 'Saki'];
+                       'Takeshi', 'Naomi', 'Ryo', 'Emi', 'Shota', 'Ayaka', 'Kenta', 'Nana', 'Ryota', 'Saki',
+                       'Haruki', 'Mizuki', 'Sota', 'Hina', 'Ren', 'Yuna', 'Kaito', 'Aoi', 'Ryusei', 'Koharu',
+                       'Daiki', 'Sakura', 'Hayato', 'Yui', 'Sho', 'Rina', 'Koki', 'Moe', 'Taiki', 'Nanami'];
         $lastNames  = ['Yamada', 'Suzuki', 'Tanaka', 'Sato', 'Ito', 'Watanabe', 'Nakamura', 'Kobayashi', 'Kato', 'Yoshida',
-                       'Yamamoto', 'Inoue', 'Kimura', 'Hayashi', 'Shimizu', 'Yamaguchi', 'Matsumoto', 'Ogawa', 'Nishimura', 'Abe'];
+                       'Yamamoto', 'Inoue', 'Kimura', 'Hayashi', 'Shimizu', 'Yamaguchi', 'Matsumoto', 'Ogawa', 'Nishimura', 'Abe',
+                       'Fujita', 'Okamoto', 'Ikeda', 'Hashimoto', 'Ishikawa', 'Maeda', 'Fujii', 'Goto', 'Saito', 'Sakamoto',
+                       'Endo', 'Mori', 'Miura', 'Tachibana', 'Hirano', 'Otsuka', 'Ueda', 'Kaneko', 'Miyamoto', 'Kubo'];
         $companies  = ['株式会社サンプル', 'テスト商事', 'サンプル工業', 'デモ物産', 'フィクション技術',
-                       '架空コンサルティング', 'ダミー製作所', 'テスト建設', 'サンプル販売', 'デモサービス'];
+                       '架空コンサルティング', 'ダミー製作所', 'テスト建設', 'サンプル販売', 'デモサービス',
+                       '仮想システム株式会社', '架空メディア', 'テスト金融', 'デモ不動産', 'サンプル医療',
+                       '架空物流', 'ダミー通信', 'テスト食品', 'サンプル観光', 'デモ教育'];
+        $departments = ['営業部', '開発部', '総務部', '人事部', '経理部', 'マーケティング部', '法務部', '技術部', '企画部', '広報部'];
+        $notes = [
+            '重要顧客。毎月定例ミーティングあり。',
+            '昨年度から取引開始。信頼関係構築中。',
+            null,
+            '見積もり依頼中。',
+            '展示会で名刺交換。フォローアップ要。',
+            null,
+            '担当者変更あり。引き継ぎ済み。',
+            null,
+            '価格交渉中。決裁者へのアプローチ必要。',
+            null,
+        ];
 
         $users = User::where('is_active', true)->where('is_admin', false)->get();
+        $totalPerUser = 5000; // ユーザーごとに5,000件 → 10ユーザーで計50,000件
+        $batchSize = 100;
+        $now = now();
         $idx = 0;
+
         foreach ($users as $user) {
             if (DB::table('contacts')->where('user_id', $user->id)->exists()) {
                 $idx++;
                 continue;
             }
-            $count = 3 + ($idx % 8); // ユーザーごとに3〜10件
-            for ($i = 0; $i < $count; $i++) {
-                $first   = $firstNames[($idx + $i) % count($firstNames)];
-                $last    = $lastNames[($idx * 3 + $i) % count($lastNames)];
-                $company = $companies[($idx + $i * 2) % count($companies)];
-                $email   = strtolower($first) . '.' . strtolower($last) . ($idx + $i) . '@example.com';
-                DB::table('contacts')->insert([
+
+            $batch = [];
+            for ($i = 0; $i < $totalPerUser; $i++) {
+                $fnIdx   = ($idx * 7 + $i * 3) % count($firstNames);
+                $lnIdx   = ($idx * 11 + $i * 7) % count($lastNames);
+                $coIdx   = ($idx * 5 + $i * 2) % count($companies);
+                $deptIdx = ($idx * 3 + $i) % count($departments);
+                $noteIdx = $i % count($notes);
+                $first   = $firstNames[$fnIdx];
+                $last    = $lastNames[$lnIdx];
+                $company = $companies[$coIdx];
+                $batch[] = [
                     'user_id'    => $user->id,
                     'first_name' => $first,
                     'last_name'  => $last,
-                    'email'      => $email,
+                    'email'      => strtolower($first) . '.' . strtolower($last) . ($idx * $totalPerUser + $i) . '@example.com',
                     'company'    => $company,
-                    'phone'      => '090-' . str_pad($idx * 100 + $i, 4, '0', STR_PAD_LEFT) . '-' . str_pad($idx + $i, 4, '0', STR_PAD_LEFT),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+                    'department' => $departments[$deptIdx],
+                    'phone'      => '03-' . str_pad(($idx * 1000 + $i) % 10000, 4, '0', STR_PAD_LEFT) . '-' . str_pad($i % 10000, 4, '0', STR_PAD_LEFT),
+                    'mobile'     => '090-' . str_pad(($idx * 100 + $i) % 10000, 4, '0', STR_PAD_LEFT) . '-' . str_pad(($idx + $i) % 10000, 4, '0', STR_PAD_LEFT),
+                    'address'    => '東京都サンプル区テスト町' . ($i + 1) . '-' . (($i % 10) + 1) . '-' . (($i % 5) + 1),
+                    'notes'      => $notes[$noteIdx],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+
+                if (count($batch) >= $batchSize) {
+                    DB::table('contacts')->insert($batch);
+                    $batch = [];
+                }
+            }
+            if (!empty($batch)) {
+                DB::table('contacts')->insert($batch);
             }
             $idx++;
         }

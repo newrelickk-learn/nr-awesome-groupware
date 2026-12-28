@@ -134,6 +134,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/contacts', [\App\Domains\ContactManagement\Controllers\ContactController::class, 'index'])->name('contacts.index');
+    Route::get('/contacts/search', [\App\Domains\ContactManagement\Controllers\ContactController::class, 'search'])->name('contacts.search');
     Route::get('/contacts/create', [\App\Domains\ContactManagement\Controllers\ContactController::class, 'create'])->name('contacts.create');
     Route::post('/contacts', [\App\Domains\ContactManagement\Controllers\ContactController::class, 'store'])->name('contacts.store');
     Route::post('/contacts/import', [\App\Domains\ContactManagement\Controllers\ContactController::class, 'import'])->name('contacts.import');
