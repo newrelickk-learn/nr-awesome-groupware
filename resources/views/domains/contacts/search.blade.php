@@ -63,6 +63,9 @@
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-600">
                                 {{ $contact->company }}
+                                @if($contact->company)
+                                    <span class="text-xs text-gray-400">（コンタクト {{ $contact->company_contact_count }}件）</span>
+                                @endif
                                 @if($contact->department)
                                     <span class="text-gray-400">/ {{ $contact->department }}</span>
                                 @endif

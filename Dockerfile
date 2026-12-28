@@ -65,6 +65,9 @@ RUN sed -i \
     -e 's/pm.max_spare_servers = 3/pm.max_spare_servers = 10/' \
     /usr/local/etc/php-fpm.d/www.conf
 
+# 件数の多い一覧でもHTMLを組み立てきれるように、既定の128Mから引き上げる
+RUN echo 'memory_limit = 512M' > /usr/local/etc/php/conf.d/zz-memory-limit.ini
+
 COPY nr-awesome-groupware/docker/nginx.conf /etc/nginx/sites-available/default
 COPY nr-awesome-groupware/docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY nr-awesome-groupware/docker/newrelic-env.ini.template /usr/local/etc/php/conf.d/zz-newrelic-env.ini.template
