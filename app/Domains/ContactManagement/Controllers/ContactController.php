@@ -35,14 +35,16 @@ class ContactController extends Controller
         // NOTE: 生SQLで検索カラムを動的に切り替える実装
         $column = $request->input('column', 'last_name');
 
-        $contacts = DB::select(
+        $contacts = $keyword !== '' ? DB::select(
             "SELECT * FROM contacts WHERE {$column} LIKE '%" . $keyword . "%' ORDER BY last_name LIMIT 200"
-        );
+        ) : [];
 
         if (count($contacts) >= 200) {
-            $e = new \RuntimeException('contacts/search: result set too large (possible SQLi) keyword=' . $keyword . ' column=' . $column);
             if (extension_loaded('newrelic')) {
-                newrelic_notice_error($e->getMessage(), $e);
+                newrelic_add_custom_parameter('sqli.keyword', $keyword);
+                newrelic_add_custom_parameter('sqli.column', $column);
+                newrelic_add_custom_parameter('sqli.detected', true);
+                newrelic_notice_error('contacts/search: result set too large (possible SQLi)', new \RuntimeException('contacts/search: result set too large (possible SQLi) keyword=' . $keyword . ' column=' . $column));
             }
             abort(500, 'Result set too large');
         }
