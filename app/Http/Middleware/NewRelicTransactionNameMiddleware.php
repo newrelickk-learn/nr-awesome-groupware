@@ -20,10 +20,6 @@ class NewRelicTransactionNameMiddleware
             newrelic_name_transaction($method . ' ' . $normalized);
 
             newrelic_add_custom_parameter('client.ip', $request->ip());
-            if (Auth::check()) {
-                newrelic_add_custom_parameter('user.id', Auth::id());
-                newrelic_add_custom_parameter('user.email', Auth::user()->email);
-            }
         }
 
         $response = $next($request);
@@ -32,6 +28,11 @@ class NewRelicTransactionNameMiddleware
             $status = $response->getStatusCode();
             if ($status >= 400) {
                 newrelic_notice_error("HTTP $status: {$request->method()} {$request->path()}");
+            }
+            // $next()後にセッションが解決されているためここでAuth::check()が使える
+            if (Auth::check()) {
+                newrelic_add_custom_parameter('user.id', Auth::id());
+                newrelic_add_custom_parameter('user.email', Auth::user()->email);
             }
         }
 
