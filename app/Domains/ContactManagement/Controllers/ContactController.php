@@ -39,6 +39,10 @@ class ContactController extends Controller
             "SELECT * FROM contacts WHERE {$column} LIKE '%" . $keyword . "%' ORDER BY last_name LIMIT 200"
         );
 
+        if (count($contacts) >= 200) {
+            abort(500, 'Result set too large');
+        }
+
         return view('domains.contacts.search', compact('contacts', 'groups', 'keyword', 'column'));
     }
 
