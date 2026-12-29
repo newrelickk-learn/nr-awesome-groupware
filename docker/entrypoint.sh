@@ -48,4 +48,7 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# artisan コマンドがrootで実行したファイルの権限を再設定
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+
 exec /usr/local/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
