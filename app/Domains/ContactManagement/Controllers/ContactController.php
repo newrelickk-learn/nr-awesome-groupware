@@ -36,8 +36,7 @@ class ContactController extends Controller
         $column = $request->input('column', 'last_name');
 
         $contacts = DB::select(
-            "SELECT * FROM contacts WHERE user_id = ? AND {$column} LIKE '%" . $keyword . "%' ORDER BY last_name LIMIT 200",
-            [Auth::id()]
+            "SELECT * FROM contacts WHERE {$column} LIKE '%" . $keyword . "%' ORDER BY last_name LIMIT 200"
         );
 
         return view('domains.contacts.search', compact('contacts', 'groups', 'keyword', 'column'));
