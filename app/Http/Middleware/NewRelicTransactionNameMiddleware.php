@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class NewRelicTransactionNameMiddleware
@@ -17,6 +18,12 @@ class NewRelicTransactionNameMiddleware
             $normalized = preg_replace('/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i', '/{id}', $path);
             $normalized = preg_replace('/\/\d+/', '/{id}', $normalized);
             newrelic_name_transaction($method . ' ' . $normalized);
+
+            newrelic_add_custom_parameter('client.ip', $request->ip());
+            if (Auth::check()) {
+                newrelic_add_custom_parameter('user.id', Auth::id());
+                newrelic_add_custom_parameter('user.email', Auth::user()->email);
+            }
         }
 
         $response = $next($request);
