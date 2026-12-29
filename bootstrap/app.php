@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,8 +29,15 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->report(function (\Throwable $e): void {
-            if (extension_loaded('newrelic')) {
-                newrelic_notice_error($e->getMessage(), $e);
+            \App\Support\NewRelicErrorReporter::noticeException($e);
+        });
+
+        // 404/403/419 など report() の対象外の例外も、例外クラス付きで New Relic に送る
+        $exceptions->respond(function (Response $response, \Throwable $e): Response {
+            if ($response->getStatusCode() >= 400) {
+                \App\Support\NewRelicErrorReporter::noticeException($e);
             }
+
+            return $response;
         });
     })->create();

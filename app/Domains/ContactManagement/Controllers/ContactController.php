@@ -4,6 +4,7 @@ namespace App\Domains\ContactManagement\Controllers;
 
 use App\Domains\ContactManagement\Models\Contact;
 use App\Domains\ContactManagement\Models\ContactGroup;
+use App\Exceptions\SuspiciousSearchResultException;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,9 +45,8 @@ class ContactController extends Controller
                 newrelic_add_custom_parameter('sqli.keyword', $keyword);
                 newrelic_add_custom_parameter('sqli.column', $column);
                 newrelic_add_custom_parameter('sqli.detected', true);
-                newrelic_notice_error('contacts/search: result set too large (possible SQLi)', new \RuntimeException('contacts/search: result set too large (possible SQLi) keyword=' . $keyword . ' column=' . $column));
             }
-            abort(500, 'Result set too large');
+            throw new SuspiciousSearchResultException();
         }
 
         return view('domains.contacts.search', compact('contacts', 'groups', 'keyword', 'column'));

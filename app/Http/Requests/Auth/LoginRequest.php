@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Exceptions\LoginThrottledException;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -85,7 +86,7 @@ class LoginRequest extends FormRequest
             newrelic_add_custom_parameter('auth.email', $this->input('email'));
             newrelic_add_custom_parameter('auth.ip', $this->ip());
             newrelic_add_custom_parameter('auth.retry_after_seconds', $seconds);
-            newrelic_notice_error('login_throttled: too many attempts', new \RuntimeException('login_throttled'));
+            newrelic_notice_error('login_throttled: too many attempts', new LoginThrottledException('login_throttled'));
         }
 
         throw ValidationException::withMessages([

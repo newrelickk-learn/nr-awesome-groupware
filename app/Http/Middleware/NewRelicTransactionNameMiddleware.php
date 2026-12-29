@@ -31,7 +31,9 @@ class NewRelicTransactionNameMiddleware
 
         if (extension_loaded('newrelic')) {
             $status = $response->getStatusCode();
-            if ($status >= 400) {
+            // 例外によるレスポンスは bootstrap/app.php で送信済み。ここで文字列だけを送ると
+            // 上書きされて error.class が NoticedError になる
+            if ($status >= 400 && empty($response->exception)) {
                 newrelic_notice_error("HTTP $status: {$request->method()} {$request->path()}");
             }
         }
