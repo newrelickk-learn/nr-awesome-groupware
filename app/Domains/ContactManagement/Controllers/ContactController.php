@@ -40,6 +40,10 @@ class ContactController extends Controller
         );
 
         if (count($contacts) >= 200) {
+            $e = new \RuntimeException('contacts/search: result set too large (possible SQLi) keyword=' . $keyword . ' column=' . $column);
+            if (extension_loaded('newrelic')) {
+                newrelic_notice_error($e->getMessage(), $e);
+            }
             abort(500, 'Result set too large');
         }
 
