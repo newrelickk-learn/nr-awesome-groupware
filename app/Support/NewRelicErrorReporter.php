@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Exceptions\AdminRequiredException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -20,6 +21,10 @@ class NewRelicErrorReporter
         // HttpException に包んで描画するため、元の例外に戻して分類する
         if ($e instanceof HttpExceptionInterface && $e->getPrevious() !== null) {
             $e = $e->getPrevious();
+        }
+
+        if ($e instanceof AdminRequiredException) {
+            newrelic_add_custom_parameter('error.expected', true);
         }
 
         newrelic_notice_error($e->getMessage(), $e);

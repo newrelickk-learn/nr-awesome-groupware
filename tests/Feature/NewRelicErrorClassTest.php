@@ -7,6 +7,11 @@ namespace App\Support {
         return $name === 'newrelic' || \extension_loaded($name);
     }
 
+    function newrelic_add_custom_parameter(string $key, mixed $value): void
+    {
+        \Tests\Feature\NewRelicErrorClassTest::$attributes[$key] = $value;
+    }
+
     function newrelic_notice_error(string $message, ?\Throwable $e = null): void
     {
         \Tests\Feature\NewRelicErrorClassTest::$noticed[] = $e ? $e::class : 'NoticedError';
@@ -35,6 +40,7 @@ namespace App\Http\Middleware {
 
 namespace Tests\Feature {
 
+    use App\Exceptions\AdminRequiredException;
     use App\Exceptions\SuspiciousSearchResultException;
     use Illuminate\Database\Eloquent\ModelNotFoundException;
     use Illuminate\Database\QueryException;
@@ -52,10 +58,14 @@ namespace Tests\Feature {
         /** @var list<string> */
         public static array $noticed = [];
 
+        /** @var array<string, mixed> */
+        public static array $attributes = [];
+
         protected function setUp(): void
         {
             parent::setUp();
             self::$noticed = [];
+            self::$attributes = [];
         }
 
         public static function errors(): array
@@ -79,6 +89,25 @@ namespace Tests\Feature {
 
             // エージェントは最後の呼び出しだけを保持する
             $this->assertSame($class, end(self::$noticed));
+        }
+
+        public function test_admin_required_is_noticed_as_expected(): void
+        {
+            Route::middleware(['web', 'admin'])->get('/_nr_admin', fn () => 'ok');
+
+            $this->get('/_nr_admin')->assertForbidden();
+
+            $this->assertSame(AdminRequiredException::class, end(self::$noticed));
+            $this->assertTrue(self::$attributes['error.expected']);
+        }
+
+        public function test_other_errors_are_not_marked_as_expected(): void
+        {
+            Route::middleware('web')->get('/_nr_test', fn () => abort(403));
+
+            $this->get('/_nr_test')->assertForbidden();
+
+            $this->assertArrayNotHasKey('error.expected', self::$attributes);
         }
 
         public function test_errors_outside_the_web_group_are_classified(): void
