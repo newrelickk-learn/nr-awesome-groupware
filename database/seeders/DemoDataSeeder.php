@@ -158,7 +158,10 @@ class DemoDataSeeder extends Seeder
             null,
         ];
 
-        $users = User::where('is_active', true)->where('is_admin', false)->get();
+        // シナリオ用の追加ユーザーは対象外にして、連絡先の総数（検索の負荷）を変えない
+        $users = User::where('is_active', true)->where('is_admin', false)
+            ->whereNotIn('email', array_column(ScenarioUserSeeder::USERS, 1))
+            ->get();
         $totalPerUser = 5000; // ユーザーごとに5,000件 → 10ユーザーで計50,000件
         $batchSize = 100;
         $now = now();

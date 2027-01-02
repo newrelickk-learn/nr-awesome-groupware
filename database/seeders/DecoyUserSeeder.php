@@ -15,7 +15,7 @@ class DecoyUserSeeder extends Seeder
         if ($backupAdmin) {
             $exists = DB::table('daily_reports')
                 ->where('user_id', $backupAdmin->id)
-                ->where('work_done', 'LIKE', 'HONEYPOT:%')
+                ->where('report_date', '2024-01-01')
                 ->exists();
 
             if (!$exists) {

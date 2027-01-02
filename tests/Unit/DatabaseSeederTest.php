@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
+use Database\Seeders\ScenarioUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +23,20 @@ class DatabaseSeederTest extends TestCase
         $this->assertDatabaseHas('bulletin_categories', ['name' => '一般']);
         $this->assertDatabaseHas('bulletin_categories', ['name' => '雑談']);
         $this->assertDatabaseHas('bulletin_categories', ['name' => '質問・相談']);
+    }
+
+    /** シナリオ用の追加ユーザーが、既存ユーザーの後ろのIDで、重複なく作成されること */
+    public function test_scenario_users_are_added_after_existing_users(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $emails = array_column(ScenarioUserSeeder::USERS, 1);
+        $added = User::whereIn('email', $emails);
+
+        $this->assertSame(count($emails), $added->count());
+        $this->assertGreaterThan(User::whereNotIn('email', $emails)->max('id'), $added->min('id'));
+        $this->assertDatabaseCount('contacts', 10 * 5000);
     }
 
     /** DemoDataSeeder が完走して10名のユーザーと管理者が作成されること */

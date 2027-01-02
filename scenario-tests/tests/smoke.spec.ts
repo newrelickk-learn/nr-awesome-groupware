@@ -9,7 +9,7 @@ test('ログインできる', async ({ page }) => {
   console.log('title:', await page.title());
 
   await page.fill('input[name="email"]', 'hanako.tanaka@email.demo.nrkk.technology');
-  await page.fill('input[name="password"]', 'password');
+  await page.fill('input[name="password"]', 'qwerty');
   await page.click('button[type="submit"]');
 
   await page.waitForURL('**/dashboard', { timeout: 15000 });

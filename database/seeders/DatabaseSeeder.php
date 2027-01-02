@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             DemoDataSeeder::class,
+            ScenarioUserSeeder::class,
             DecoyUserSeeder::class,
         ]);
     }

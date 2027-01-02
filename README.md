@@ -124,6 +124,16 @@ npm install
 npx playwright test
 ```
 
+20人のユーザーが、普段の業務をまねて各機能を操作します。攻撃データと見分けるための、正常なアクセスです。
+
+| 環境変数 | 内容 | 既定値 |
+| --- | --- | --- |
+| `BASE_URL` | 操作するアプリのURL | `http://awesome-groupware` |
+| `SCENARIO_WORKERS` | 同時に操作する人数（最大20） | `10` |
+| `INTERVAL_MINUTES` | 次の実行までの間隔（分）。`0`なら終わるとすぐ次を始める | `60` |
+
+ユーザーを増やすときは、`database/seeders/ScenarioUserSeeder.php`と`scenario-tests/tests/users.ts`の両方に追加します。
+
 ---
 
 ## 開発ルール

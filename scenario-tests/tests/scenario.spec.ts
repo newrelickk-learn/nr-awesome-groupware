@@ -1,13 +1,13 @@
 /**
  * nr-awesome-groupware シナリオテスト
  *
- * 10ユーザーが各機能をランダムに操作する。
- * workers=10 で並列実行し、各workerが自分のユーザーアカウントでログインして動く。
- * run-loop.js から1時間ごとに呼び出される。
+ * USERS の全員が、それぞれのアカウントでログインして各機能をランダムに操作する。
+ * 同時に操作する人数は SCENARIO_WORKERS で変えられる（既定は10）。
+ * run-loop.js から INTERVAL_MINUTES ごとに呼び出される。
  */
 import { test } from '@playwright/test';
-import { pickUser, rand, randInt, sleep } from './users';
-import { login } from './helpers';
+import { rand, randInt, sleep, USERS } from './users';
+import { login, loginWithTypo, requestPasswordReset } from './helpers';
 
 import { bulletinBrowse, bulletinPost, bulletinComment } from './scenarios/bulletin';
 import { calendarBrowse, calendarCreateEvent } from './scenarios/calendar';
@@ -19,6 +19,7 @@ import { facilityBrowse, facilityReserve } from './scenarios/facility';
 import { contactsBrowse, contactCreate } from './scenarios/contacts';
 import { workflowBrowse, workflowApply, workflowApprove } from './scenarios/workflow';
 import { searchBrowse } from './scenarios/search';
+import { adminBrowse } from './scenarios/admin';
 import {
   accessNonExistentResource,
   workflowTemplateNotFound,
@@ -66,33 +67,45 @@ const ACTIONS: Action[] = [
   { fn: bulletinBadCategory,       weight: 1 },
 ];
 
+// 管理者だけが行うアクション
+const ADMIN_ACTIONS: Action[] = [
+  { fn: adminBrowse, weight: 15 },
+];
+
 // 重みに応じてアクションを展開したルーレット配列
-const ROULETTE: Array<(page: import('@playwright/test').Page) => Promise<void>> = [];
-for (const action of ACTIONS) {
-  for (let i = 0; i < action.weight; i++) {
-    ROULETTE.push(action.fn);
-  }
+function buildRoulette(actions: Action[]): Action['fn'][] {
+  return actions.flatMap(({ fn, weight }) => Array(weight).fill(fn));
 }
 
-// 1セッションで実行するアクション数（workerIndexでばらつかせる）
+// ログインのときのミスの割合
+const TYPO_RATE = 0.05;
+const PASSWORD_RESET_RATE = 0.02;
+
+// 1セッションで実行するアクション数
 const ACTIONS_PER_SESSION = 15;
 
 test.describe.configure({ mode: 'parallel' });
 
-// workers=10 に対応して10テストを定義
-for (let workerIdx = 0; workerIdx < 10; workerIdx++) {
-  test(`ユーザー操作シナリオ [worker ${workerIdx}]`, async ({ page }, testInfo) => {
-    const user = pickUser(testInfo.workerIndex);
+for (const user of USERS) {
+  test(`ユーザー操作シナリオ [${user.name}]`, async ({ page }) => {
+    const roulette = buildRoulette(user.isAdmin ? [...ACTIONS, ...ADMIN_ACTIONS] : ACTIONS);
 
-    // ログイン
-    await login(page, user);
+    // ログイン（ときどき打ち間違いやパスワード忘れが起きる）
+    const dice = Math.random();
+    if (dice < TYPO_RATE) {
+      await loginWithTypo(page, user);
+    } else if (dice < TYPO_RATE + PASSWORD_RESET_RATE) {
+      await requestPasswordReset(page, user);
+    } else {
+      await login(page, user);
+    }
 
     // ランダムな待機でスタートタイミングをばらす（0〜5秒）
     await sleep(randInt(0, 5) * 1000);
 
     // ランダムなアクションを順番に実行
     for (let i = 0; i < ACTIONS_PER_SESSION; i++) {
-      const action = rand(ROULETTE);
+      const action = rand(roulette);
       try {
         await action(page);
       } catch {
