@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuditUserAccessMiddleware
@@ -13,7 +13,7 @@ class AuditUserAccessMiddleware
     {
         $response = $next($request);
 
-        if (!class_exists(AppEvent::class)) {
+        if (! AppEvent::enabled()) {
             return $response;
         }
 

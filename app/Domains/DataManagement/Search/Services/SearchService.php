@@ -4,7 +4,7 @@ namespace App\Domains\DataManagement\Search\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class SearchService
 {
@@ -101,7 +101,7 @@ class SearchService
         }
 
         // SQLi 計装
-        if (class_exists(AppEvent::class) && AppEvent::looksMalicious($query, 'sqli')) {
+        if (AppEvent::looksMalicious($query, 'sqli')) {
             AppEvent::record('sqli_success', 'high', [
                 'payload'           => mb_substr($query, 0, 255),
                 'sqli.row_count'    => count($results),

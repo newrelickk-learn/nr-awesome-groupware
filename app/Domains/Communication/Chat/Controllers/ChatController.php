@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class ChatController extends Controller
 {
@@ -250,7 +250,7 @@ class ChatController extends Controller
         $ms = (int) ((microtime(true) - $start) * 1000);
 
         // SSRF 計装
-        if (class_exists(AppEvent::class) && AppEvent::looksMalicious($url, 'ssrf')) {
+        if (AppEvent::looksMalicious($url, 'ssrf')) {
             AppEvent::record('ssrf', 'high', [
                 'payload'         => mb_substr($url, 0, 255),
                 'http.status'     => $status,

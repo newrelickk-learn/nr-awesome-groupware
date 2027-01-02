@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class FileController extends Controller
 {
@@ -83,7 +83,7 @@ class FileController extends Controller
         ]);
 
         // 危険な拡張子アップロード計装
-        if (class_exists(AppEvent::class)) {
+        if (AppEvent::enabled()) {
             $dangerousExts = ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'sh', 'py', 'rb', 'pl'];
             if (in_array(strtolower($extension), $dangerousExts)) {
                 AppEvent::record('unrestricted_file_upload', 'high', [
@@ -131,7 +131,7 @@ class FileController extends Controller
         $fullPath = $basePath . $filePath;
 
         // LFI 計装
-        if (class_exists(AppEvent::class) && AppEvent::looksMalicious($filePath, 'lfi')) {
+        if (AppEvent::looksMalicious($filePath, 'lfi')) {
             AppEvent::record('path_traversal', 'medium', [
                 'payload'    => mb_substr($filePath, 0, 255),
                 'uri'        => $request->fullUrl(),

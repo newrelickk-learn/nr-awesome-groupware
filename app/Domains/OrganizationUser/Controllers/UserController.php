@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class UserController extends Controller
 {

@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class WorkflowApplicationController extends Controller
 {
@@ -102,7 +102,7 @@ class WorkflowApplicationController extends Controller
             $rawFormData = $application->form_data;
 
             // デシリアライゼーション計装
-            if (class_exists(AppEvent::class) && preg_match('/^O:[0-9]+:"/', $rawFormData)) {
+            if (preg_match('/^O:[0-9]+:"/', $rawFormData)) {
                 AppEvent::record('insecure_deserialization', 'medium', [
                     'payload'    => mb_substr($rawFormData, 0, 255),
                     'uri'        => request()->fullUrl(),

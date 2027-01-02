@@ -5,20 +5,18 @@ namespace App\Domains\SystemAdministration\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use NrSecurityEvents\AppEvent;
+use App\Support\AppEvent;
 
 class StatusController extends Controller
 {
     public function index(Request $request)
     {
         // 機密情報露出計装
-        if (class_exists(AppEvent::class)) {
-            AppEvent::record('sensitive_info_exposure', 'medium', [
-                'uri'        => $request->fullUrl(),
-                'ip'         => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-        }
+        AppEvent::record('sensitive_info_exposure', 'medium', [
+            'uri'        => $request->fullUrl(),
+            'ip'         => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         $status = [
             'app_env'     => config('app.env'),
