@@ -4,9 +4,12 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * トランザクション名と送信元を New Relic に付ける。
+ * ルートにない URL への 404 や、ログイン前のリダイレクトでも動くように、グローバルに登録する。
+ */
 class NewRelicTransactionNameMiddleware
 {
     public function handle(Request $request, Closure $next): Response
@@ -20,11 +23,6 @@ class NewRelicTransactionNameMiddleware
             newrelic_name_transaction($method . ' ' . $normalized);
 
             newrelic_add_custom_parameter('client.ip', $request->ip());
-            // webグループ内なのでセッション解決済み、$next()前に付与できる
-            if (Auth::check()) {
-                newrelic_add_custom_parameter('user.id', Auth::id());
-                newrelic_add_custom_parameter('user.email', Auth::user()->email);
-            }
         }
 
         $response = $next($request);

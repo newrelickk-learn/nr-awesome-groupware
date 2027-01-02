@@ -17,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'audit.user'  => \App\Http\Middleware\AuditUserAccessMiddleware::class,
         ]);
 
-        $middleware->appendToGroup('web', \App\Http\Middleware\NewRelicTransactionNameMiddleware::class);
+        $middleware->append(\App\Http\Middleware\NewRelicTransactionNameMiddleware::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\NewRelicUserMiddleware::class);
 
         // API的に利用されるエンドポイントはCSRF検証を除外
         $middleware->validateCsrfTokens(except: [

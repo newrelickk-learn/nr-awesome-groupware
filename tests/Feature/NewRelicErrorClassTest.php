@@ -26,10 +26,12 @@ namespace App\Http\Middleware {
 
     function newrelic_name_transaction(string $name): void
     {
+        \Tests\Feature\NewRelicErrorClassTest::$transactionName = $name;
     }
 
     function newrelic_add_custom_parameter(string $key, mixed $value): void
     {
+        \Tests\Feature\NewRelicErrorClassTest::$attributes[$key] = $value;
     }
 
     function newrelic_notice_error(string $message): void
@@ -42,6 +44,7 @@ namespace Tests\Feature {
 
     use App\Exceptions\AdminRequiredException;
     use App\Exceptions\SuspiciousSearchResultException;
+    use App\Models\User;
     use Illuminate\Database\Eloquent\ModelNotFoundException;
     use Illuminate\Database\QueryException;
     use Illuminate\Session\TokenMismatchException;
@@ -61,11 +64,14 @@ namespace Tests\Feature {
         /** @var array<string, mixed> */
         public static array $attributes = [];
 
+        public static ?string $transactionName = null;
+
         protected function setUp(): void
         {
             parent::setUp();
             self::$noticed = [];
             self::$attributes = [];
+            self::$transactionName = null;
         }
 
         public static function errors(): array
@@ -118,6 +124,34 @@ namespace Tests\Feature {
             Route::get('/_nr_get_only', fn () => 'ok');
             $this->post('/_nr_get_only')->assertStatus(405);
             $this->assertSame(MethodNotAllowedHttpException::class, end(self::$noticed));
+        }
+
+        public function test_requests_outside_the_web_group_have_name_and_client_ip(): void
+        {
+            $this->get('/_nr_no_such_route/123')->assertNotFound();
+
+            $this->assertSame('GET /_nr_no_such_route/{id}', self::$transactionName);
+            $this->assertSame('127.0.0.1', self::$attributes['client.ip']);
+        }
+
+        public function test_redirects_to_login_have_name_and_client_ip(): void
+        {
+            $this->get('/dashboard')->assertRedirect();
+
+            $this->assertSame('GET /dashboard', self::$transactionName);
+            $this->assertSame('127.0.0.1', self::$attributes['client.ip']);
+            $this->assertArrayNotHasKey('user.id', self::$attributes);
+        }
+
+        public function test_logged_in_user_is_recorded(): void
+        {
+            Route::middleware('web')->get('/_nr_test', fn () => 'ok');
+            $user = (new User())->forceFill(['id' => 3, 'email' => 'user@example.com']);
+
+            $this->actingAs($user)->get('/_nr_test')->assertOk();
+
+            $this->assertSame(3, self::$attributes['user.id']);
+            $this->assertSame('user@example.com', self::$attributes['user.email']);
         }
 
         public function test_redirecting_exceptions_are_not_noticed(): void
